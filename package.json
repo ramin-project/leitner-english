@@ -1,0 +1,11 @@
+{
+  "name": "leitner-english",
+  "private": true,
+  "scripts": {
+    "build:dictionary": "npm run build:dictionary --prefix shared",
+    "test": "npm test --prefix shared",
+    "typecheck": "npm run typecheck --prefix shared && npm run typecheck --prefix chrome-extension && npm run typecheck --prefix mobile-app",
+    "build:extension": "npm run build --prefix chrome-extension",
+    "verify": "npm test && npm run typecheck && npm run build:extension"
+  }
+}

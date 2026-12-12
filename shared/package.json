@@ -1,0 +1,15 @@
+{
+  "name": "@leitner/shared",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build:dictionary": "node --experimental-strip-types scripts/build-dictionary.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "typescript": "~5.9.3"
+  }
+}
