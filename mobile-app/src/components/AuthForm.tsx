@@ -1,0 +1,82 @@
+import { useState } from "react";
+import { StyleSheet, TextInput } from "react-native";
+import { useAuth } from "../lib/auth";
+import { theme } from "../theme";
+import { Card, ErrorText, Muted, PrimaryButton, Title } from "./ui";
+
+export function AuthForm() {
+  const auth = useAuth();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (!auth.configured) {
+    return (
+      <Card>
+        <Title>اتصال سوپابیس</Title>
+        <Muted>
+          در mobile-app یک فایل .env بسازید و EXPO_PUBLIC_SUPABASE_URL و EXPO_PUBLIC_SUPABASE_ANON_KEY را از همان پروژه سوپابیس بگذارید. دیکشنری آفلاین بدون ورود هم کار می‌کند.
+        </Muted>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <Title>{mode === "signin" ? "ورود" : "ساخت حساب"}</Title>
+      <Muted>همان ایمیل و رمز اپ موبایل و افزونه کروم. جلسه در گوشی ذخیره می‌شود.</Muted>
+      {error ? <ErrorText>{error}</ErrorText> : null}
+      <TextInput
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        placeholder="you@example.com"
+        placeholderTextColor={theme.colors.muted}
+        style={styles.input}
+      />
+      <TextInput
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        placeholder="رمز عبور"
+        placeholderTextColor={theme.colors.muted}
+        style={styles.input}
+      />
+      <PrimaryButton
+        label={busy ? "لطفاً صبر کنید" : mode === "signin" ? "ورود" : "ثبت‌نام"}
+        disabled={busy}
+        onPress={() => {
+          setBusy(true);
+          setError("");
+          const action = mode === "signin" ? auth.signIn(email, password) : auth.signUp(email, password);
+          action.catch((caught: unknown) => setError(caught instanceof Error ? caught.message : "خطا")).finally(() => setBusy(false));
+        }}
+      />
+      <PrimaryButton
+        tone="ghost"
+        label={mode === "signin" ? "حساب ندارم" : "حساب دارم"}
+        onPress={() => {
+          setMode(mode === "signin" ? "signup" : "signin");
+          setError("");
+        }}
+      />
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  input: {
+    borderWidth: 1,
+    borderColor: theme.colors.line,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: theme.colors.white,
+    fontFamily: theme.fonts.english,
+    color: theme.colors.ink,
+    textAlign: "left",
+  },
+});

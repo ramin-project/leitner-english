@@ -1,0 +1,27 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            shared/package-lock.json
+            chrome-extension/package-lock.json
+            mobile-app/package-lock.json
+      - run: npm ci --prefix shared
+      - run: npm ci --prefix chrome-extension
+      - run: npm ci --prefix mobile-app
+      - run: npm test --prefix shared
+      - run: npm run typecheck --prefix shared
+      - run: npm run typecheck --prefix chrome-extension
+      - run: npm run typecheck --prefix mobile-app
+      - run: npm run build --prefix chrome-extension

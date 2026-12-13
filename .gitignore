@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+.expo-shared/
+web-build/
+*.log
+.env
+.env.local
+.DS_Store
+supabase/.temp/
+supabase/.branches/
+coverage/

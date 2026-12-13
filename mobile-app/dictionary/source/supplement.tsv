@@ -1,0 +1,623 @@
+# Original learner supplement. Columns: english, part of speech, persian (| separates meanings), short gloss.
+resilient	adjective	تاب‌آور|مقاوم	able to recover
+mindset	noun	طرز فکر|نگرش	way of thinking
+feedback	noun	بازخورد	response to work
+deadline	noun	مهلت|ددلاین	time limit
+prioritize	verb	اولویت دادن	rank by importance
+podcast	noun	پادکست	audio show
+smartphone	noun	گوشی هوشمند	mobile phone
+screenshot	noun	اسکرین‌شات|عکس صفحه	screen capture
+username	noun	نام کاربری	account name
+password	noun	گذرواژه|رمز عبور	secret login text
+download	verb	دانلود کردن	save from the internet
+upload	verb	آپلود کردن	send to the internet
+login	noun	ورود	signing in
+logout	verb	خارج شدن	sign out
+website	noun	وب‌سایت|تارنما	site on the web
+email	noun	ایمیل|رایانامه	electronic mail
+blog	noun	وبلاگ	online journal
+startup	noun	استارتاپ|شرکت نوپا	new company
+freelance	adjective	آزادکار	self-employed
+remote	adjective	دورکار	working away from an office
+burnout	noun	فرسودگی	exhaustion from overwork
+mindful	adjective	آگاه|باحضور	paying attention
+sustainable	adjective	پایدار	able to continue
+empathy	noun	همدلی	feeling with someone
+anxiety	noun	اضطراب	uneasy worry
+workout	noun	تمرین ورزشی	exercise session
+commute	verb	رفت‌وآمد کردن	travel to work
+algorithm	noun	الگوریتم	step-by-step procedure
+dataset	noun	مجموعه داده	collection of data
+browser	noun	مرورگر	web browser
+notification	noun	اعلان	alert
+emoji	noun	ایموجی	picture character
+influencer	noun	اینفلوئنسر|چهره تأثیرگذار	person with an online audience
+stakeholder	noun	ذی‌نفع	person affected by a decision
+agile	adjective	چابک	flexible way of working
+sprint	noun	اسپرینت	short work cycle
+backlog	noun	بک‌لاگ|کارهای عقب‌افتاده	queued work
+deploy	verb	مستقر کردن	release software
+repository	noun	مخزن	code storage
+commit	noun	کامیت	saved code change
+latency	noun	تأخیر	delay
+bandwidth	noun	پهنای باند	network capacity
+backup	noun	نسخه پشتیبان	spare copy
+privacy	noun	حریم خصوصی	control of personal data
+consent	noun	رضایت	permission
+climate	noun	اقلیم|آب‌وهوا	long-term weather
+inflation	noun	تورم	rising prices
+mortgage	noun	وام مسکن	home loan
+salary	noun	حقوق	pay
+invoice	noun	فاکتور|صورتحساب	bill
+budget	noun	بودجه	spending plan
+savings	noun	پس‌انداز	money set aside
+vaccine	noun	واکسن	medicine that prevents disease
+lockdown	noun	قرنطینه سراسری	stay-at-home order
+swipe	verb	کشیدن	slide a finger
+hashtag	noun	هشتگ	topic tag
+viral	adjective	وایرال|فراگیر	spreading quickly online
+chatbot	noun	چت‌بات	talking program
+prompt	noun	دستور|پرامپت	instruction to a model
+token	noun	توکن|نشانه	unit or access key
+subscription	noun	اشتراک	recurring membership
+playlist	noun	فهرست پخش	list of songs
+livestream	noun	پخش زنده	live video
+mentorship	noun	مربی‌گری	guidance from a mentor
+networking	noun	شبکه‌سازی	building contacts
+checklist	noun	چک‌لیست	list to tick off
+roadmap	noun	نقشه راه	plan over time
+milestone	noun	نقطه عطف	important stage
+objective	noun	هدف	aim
+outcome	noun	نتیجه	result
+insight	noun	بینش	clear understanding
+tradeoff	noun	بده‌بستان	balance of gains and losses
+bottleneck	noun	گلوگاه	place where work slows
+workaround	noun	راه جایگزین	temporary fix
+onboard	verb	آشنا کردن	bring someone into a team
+iterate	verb	تکرار و بهبود	improve in cycles
+scalable	adjective	مقیاس‌پذیر	able to grow
+reliable	adjective	قابل‌اعتماد	dependable
+robust	adjective	استوار|مقاوم	strong under stress
+concise	adjective	موجز	short and clear
+nuanced	adjective	ظریف|چندلایه	having fine distinctions
+context	noun	بافت|زمینه	surrounding situation
+idiom	noun	اصطلاح	fixed expression
+fluent	adjective	روان	speaking easily
+accent	noun	لهجه	way of pronouncing
+vocabulary	noun	واژگان|دایره لغات	set of words
+grammar	noun	دستور زبان	rules of a language
+phrase	noun	عبارت	group of words
+synonym	noun	مترادف	word with a similar meaning
+antonym	noun	متضاد	word with an opposite meaning
+definition	noun	تعریف	statement of meaning
+pronunciation	noun	تلفظ	how a word is said
+subtitle	noun	زیرنویس	translated captions
+bilingual	adjective	دوزبانه	using two languages
+translate	verb	ترجمه کردن	express in another language
+paraphrase	verb	بازنویسی کردن	say the same idea differently
+summarize	verb	خلاصه کردن	give the short version
+highlight	verb	برجسته کردن	mark as important
+flashcard	noun	فلش‌کارت	study card
+interval	noun	فاصله	gap in time
+streak	noun	روند پیوسته	unbroken run
+habit	noun	عادت	regular behavior
+goal	noun	هدف	desired result
+progress	noun	پیشرفت	forward movement
+mistake	noun	اشتباه	error
+confidence	noun	اعتمادبه‌نفس	belief in oneself
+patience	noun	صبر	ability to wait
+curiosity	noun	کنجکاوی	desire to know
+discipline	noun	انضباط	self-control
+motivated	adjective	باانگیزه	wanting to act
+overwhelmed	adjective	کلافه|زیر فشار	feeling too much at once
+grateful	adjective	سپاسگزار	thankful
+awkward	adjective	معذب|ناجور	uncomfortable
+polite	adjective	مؤدب	showing good manners
+rude	adjective	بی‌ادب	not polite
+sincere	adjective	صادق	honest in feeling
+generous	adjective	سخاوتمند	willing to give
+stubborn	adjective	یک‌دنده|سرسخت	unwilling to change
+gentle	adjective	ملایم	soft and kind
+brilliant	adjective	درخشان|عالی	very bright or clever
+obvious	adjective	واضح|آشکار	easy to see
+subtle	adjective	ظریف|نامحسوس	not obvious
+relevant	adjective	مرتبط	connected to the matter
+accurate	adjective	دقیق	correct in detail
+colloquial	adjective	محاوره‌ای|عامیانه	used in everyday speech
+formal	adjective	رسمی	official in style
+informal	adjective	غیررسمی	casual
+slang	noun	عامیانه|زبان کوچه	very informal words
+metaphor	noun	استعاره	figure of speech
+paragraph	noun	پاراگراف|بند	block of writing
+essay	noun	مقاله|انشا	short piece of writing
+headline	noun	تیتر	title of a story
+citation	noun	ارجاع	reference to a source
+draft	noun	پیش‌نویس	unfinished version
+edit	verb	ویرایش کردن	correct a text
+publish	verb	منتشر کردن	make public
+audience	noun	مخاطب	people who receive a message
+tone	noun	لحن	feeling of a voice
+clarity	noun	وضوح	being clear
+coherence	noun	انسجام	holding together
+consider	verb	در نظر گرفتن	think about
+environment	noun	محیط|محیط زیست	surroundings or nature
+focus	verb	تمرکز کردن	direct attention
+follow	verb	دنبال کردن	come after or track
+improve	verb	بهتر کردن	make better
+practice	verb	تمرین کردن	do repeatedly to learn
+review	verb	مرور کردن	look again
+remember	verb	به خاطر سپردن	keep in memory
+understand	verb	فهمیدن	grasp the meaning
+explain	verb	توضیح دادن	make clear
+describe	verb	توصیف کردن	say what something is like
+suggest	verb	پیشنهاد دادن	offer an idea
+provide	verb	فراهم کردن	supply
+support	verb	حمایت کردن	help or hold up
+require	verb	نیاز داشتن|لازم دانستن	need
+achieve	verb	به دست آوردن|محقق کردن	reach a goal
+decide	verb	تصمیم گرفتن	make a choice
+develop	verb	پرورش دادن|توسعه دادن	grow or build
+include	verb	شامل شدن	contain
+allow	verb	اجازه دادن	permit
+create	verb	ساختن|ایجاد کردن	bring into being
+notice	verb	متوجه شدن	become aware
+avoid	verb	اجتناب کردن|دور زدن	keep away from
+manage	verb	مدیریت کردن	handle
+organize	verb	سامان دادن	arrange
+prepare	verb	آماده کردن	get ready
+compare	verb	مقایسه کردن	look at differences
+choose	verb	انتخاب کردن	pick
+expect	verb	انتظار داشتن	think something will happen
+realize	verb	پی بردن	suddenly understand
+prefer	verb	ترجیح دادن	like better
+mention	verb	اشاره کردن	speak about briefly
+belong	verb	تعلق داشتن	be part of
+happen	verb	اتفاق افتادن	take place
+remain	verb	باقی ماندن	stay
+reach	verb	رسیدن	arrive or attain
+offer	verb	پیشنهاد دادن	present for acceptance
+share	verb	به اشتراک گذاشتن	use or tell together
+worry	verb	نگران بودن	feel anxious
+borrow	verb	قرض گرفتن	take and later return
+lend	verb	قرض دادن	give for a time
+promise	verb	قول دادن	say you will
+refuse	verb	رد کردن	say no
+accept	verb	پذیرفتن	say yes
+apologize	verb	عذرخواهی کردن	say sorry
+recommend	verb	توصیه کردن	suggest as good
+schedule	verb	زمان‌بندی کردن	plan a time
+cancel	verb	لغو کردن	call off
+confirm	verb	تأیید کردن	say it is true
+postpone	verb	به تعویق انداختن	delay
+attend	verb	شرکت کردن	be present
+invite	verb	دعوت کردن	ask someone to come
+introduce	verb	معرفی کردن	present a person or idea
+discuss	verb	بحث کردن	talk about
+agree	verb	موافقت کردن	share an opinion
+disagree	verb	مخالفت کردن	not share an opinion
+argue	verb	جر و بحث کردن	disagree strongly
+solve	verb	حل کردن	find an answer
+fail	verb	شکست خوردن	not succeed
+succeed	verb	موفق شدن	reach success
+quit	verb	رها کردن|کناره‌گیری کردن	stop doing
+hire	verb	استخدام کردن	give someone a job
+apply	verb	درخواست دادن	ask formally
+interview	noun	مصاحبه	formal conversation
+colleague	noun	همکار	person you work with
+meeting	noun	جلسه	planned discussion
+appointment	noun	قرار	arranged time
+neighborhood	noun	محله	local area
+apartment	noun	آپارتمان	flat
+grocery	noun	خواربار	food shopping
+receipt	noun	رسید	proof of payment
+discount	noun	تخفیف	lower price
+customer	noun	مشتری	person who buys
+quality	noun	کیفیت	how good something is
+quantity	noun	مقدار	how much
+advantage	noun	مزیت	benefit
+disadvantage	noun	عیب|نقطه‌ضعف	drawback
+opportunity	noun	فرصت	favorable chance
+challenge	noun	چالش	difficult task
+solution	noun	راه‌حل	answer to a problem
+opinion	noun	نظر	personal view
+advice	noun	نصیحت|مشورت	guidance
+experience	noun	تجربه	what one has lived
+knowledge	noun	دانش	what one knows
+skill	noun	مهارت	learned ability
+effort	noun	تلاش	hard work
+success	noun	موفقیت	good result
+failure	noun	شکست	lack of success
+choice	noun	انتخاب	act of choosing
+decision	noun	تصمیم	choice made
+reason	noun	دلیل	cause
+result	noun	نتیجه	what follows
+example	noun	مثال	sample
+detail	noun	جزئیات	small fact
+summary	noun	خلاصه	short version
+topic	noun	موضوع	subject
+issue	noun	مسئله	problem or topic
+risk	noun	ریسک|خطر	chance of harm
+benefit	noun	فایده	good effect
+cost	noun	هزینه	price of something
+value	noun	ارزش	worth
+culture	noun	فرهنگ	shared way of life
+society	noun	جامعه	people living together
+community	noun	اجتماع|جامعه محلی	group with something in common
+relationship	noun	رابطه	connection between people
+conversation	noun	گفتگو	talk
+argument	noun	بحث|مشاجره	disagreement
+agreement	noun	توافق	shared decision
+boundary	noun	مرز	limit
+habit	noun	عادت	repeated behavior
+routine	noun	روال	regular sequence
+energy	noun	انرژی	power or vitality
+health	noun	سلامت	being well
+illness	noun	بیماری	sickness
+medicine	noun	دارو	treatment substance
+appointment	noun	نوبت	booked slot
+traffic	noun	ترافیک	crowded roads
+journey	noun	سفر	trip
+luggage	noun	چمدان	bags for travel
+passport	noun	گذرنامه	travel document
+ticket	noun	بلیت	pass for entry
+weather	noun	هوا	conditions outside
+season	noun	فصل	part of the year
+mountain	noun	کوه	high land
+river	noun	رودخانه	flowing water
+ocean	noun	اقیانوس	large sea
+forest	noun	جنگل	land of trees
+island	noun	جزیره	land in water
+village	noun	روستا	small settlement
+capital	noun	پایتخت	main city
+citizen	noun	شهروند	member of a state
+neighbor	noun	همسایه	person living nearby
+childhood	noun	کودکی	time of being a child
+teenager	noun	نوجوان	young person
+adult	noun	بزرگسال	grown person
+elderly	adjective	سالمند	old in age
+kind	adjective	مهربان	warm-hearted
+honest	adjective	راستگو	truthful
+brave	adjective	شجاع	showing courage
+calm	adjective	آرام	not excited
+busy	adjective	مشغول|شلوغ	occupied or crowded
+quiet	adjective	ساکت	making little sound
+loud	adjective	بلند|پرصدا	strong in sound
+cheap	adjective	ارزان	low in price
+expensive	adjective	گران	high in price
+free	adjective	رایگان|آزاد	costing nothing, or not confined
+available	adjective	در دسترس	able to be used
+necessary	adjective	ضروری	needed
+possible	adjective	ممکن	able to happen
+impossible	adjective	غیرممکن	not able to happen
+probable	adjective	محتمل	likely
+similar	adjective	مشابه	alike
+different	adjective	متفاوت	not the same
+common	adjective	رایج|مشترک	usual or shared
+rare	adjective	نادر	uncommon
+ancient	adjective	باستانی	very old
+modern	adjective	مدرن	of the present time
+local	adjective	محلی	of this place
+global	adjective	جهانی	worldwide
+public	adjective	عمومی	for everyone
+private	adjective	خصوصی	not public
+safe	adjective	امن	not in danger
+dangerous	adjective	خطرناک	able to cause harm
+useful	adjective	مفید	of use
+useless	adjective	بی‌فایده	of no use
+careful	adjective	مراقب|بااحتیاط	paying attention to avoid harm
+careless	adjective	بی‌دقت	not careful
+serious	adjective	جدی	not joking
+funny	adjective	بامزه	causing laughter
+boring	adjective	خسته‌کننده	not interesting
+exciting	adjective	هیجان‌انگیز	causing excitement
+tired	adjective	خسته	needing rest
+hungry	adjective	گرسنه	wanting food
+thirsty	adjective	تشنه	wanting a drink
+delicious	adjective	خوشمزه	tasting very good
+fresh	adjective	تازه	newly made or not stale
+heavy	adjective	سنگین	of great weight
+light	adjective	سبک|روشن	not heavy, or bright
+narrow	adjective	باریک	not wide
+wide	adjective	پهن|عریض	large from side to side
+deep	adjective	عمیق	going far down
+shallow	adjective	کم‌عمق	not deep
+empty	adjective	خالی	containing nothing
+full	adjective	پر	containing as much as possible
+whole	adjective	کامل|تمام	entire
+several	adjective	چند	more than two
+enough	adjective	کافی	as much as needed
+almost	adverb	تقریباً	very nearly
+already	adverb	قبلاً|از قبل	before now
+still	adverb	هنوز	up to this time
+yet	adverb	هنوز|تا حالا	up to now, in questions
+always	adverb	همیشه	at all times
+never	adverb	هرگز	at no time
+often	adverb	اغلب	many times
+sometimes	adverb	گاهی	on some occasions
+usually	adverb	معمولاً	in the normal case
+rarely	adverb	به‌ندرت	not often
+quickly	adverb	به‌سرعت	in a short time
+slowly	adverb	به‌آرامی	not fast
+carefully	adverb	با دقت	with care
+together	adverb	با هم	with each other
+alone	adverb	تنها	without others
+abroad	adverb	خارج از کشور	in another country
+upstairs	adverb	بالا	on a higher floor
+downstairs	adverb	پایین	on a lower floor
+give up	phrase	بی‌خیال شدن|دست کشیدن	stop trying
+look for	phrase	دنبال گشتن	try to find
+find out	phrase	پی بردن	discover
+figure out	phrase	سردرآوردن	understand after thought
+come up with	phrase	پیدا کردن|به فکر رسیدن	produce an idea
+run out of	phrase	تمام کردن	have no more left
+set up	phrase	راه انداختن	establish
+put off	phrase	عقب انداختن	postpone
+carry on	phrase	ادامه دادن	continue
+turn out	phrase	از آب درآمدن	end up being
+look forward	phrase	بی‌صبرانه منتظر بودن	await with pleasure
+get rid of	phrase	خلاص شدن از	remove
+make sure	phrase	مطمئن شدن	check that something is true
+as well	phrase	همین‌طور|هم	also
+in charge	phrase	مسئول	responsible
+on purpose	phrase	عمداً	deliberately
+at least	phrase	حداقل	not less than
+of course	phrase	البته	certainly
+for instance	phrase	برای مثال	as an example
+by the way	phrase	راستی	introducing a side remark
+on time	phrase	به‌موقع	at the planned time
+in time	phrase	به‌موقع|سر وقت	early enough
+right away	phrase	فوراً	immediately
+no wonder	phrase	تعجبی ندارد	it is not surprising
+a big deal	phrase	مسئله مهمی	something important
+keep in mind	phrase	در نظر داشتن	remember
+make sense	phrase	منطقی بودن	be understandable
+take part	phrase	شرکت کردن	join an activity
+pay attention	phrase	توجه کردن	listen or watch carefully
+change one's mind	phrase	نظرش را عوض کردن	decide differently
+get along	phrase	کنار آمدن	have a good relationship
+break down	phrase	خراب شدن|از پا درآمدن	stop working, or collapse
+bring up	phrase	بزرگ کردن|مطرح کردن	raise a child or a topic
+hand in	phrase	تحویل دادن	submit
+fill in	phrase	پر کردن	complete a form
+sign up	phrase	ثبت‌نام کردن	register
+log in	phrase	وارد شدن	enter an account
+check out	phrase	بررسی کردن	look at
+work out	phrase	ورزش کردن|درست شدن	exercise, or be resolved
+show up	phrase	حاضر شدن	arrive
+pick up	phrase	برداشتن|یاد گرفتن	lift, or learn
+drop off	phrase	پیاده کردن|تحویل دادن	leave someone or something
+hang out	phrase	وقت گذراندن	spend time casually
+calm down	phrase	آرام شدن	become calm
+hurry up	phrase	عجله کردن	go faster
+slow down	phrase	آهسته کردن	go slower
+watch out	phrase	مراقب بودن	be careful
+help out	phrase	کمک کردن	give help
+point out	phrase	اشاره کردن	draw attention to
+rule out	phrase	رد کردن|منتفی دانستن	exclude
+end up	phrase	عاقبت شدن	finally be in a situation
+grow up	phrase	بزرگ شدن	become an adult
+wake up	phrase	بیدار شدن	stop sleeping
+fall asleep	phrase	به خواب رفتن	begin to sleep
+get used to	phrase	عادت کردن	become accustomed
+be into	phrase	علاقه داشتن به	be keen on
+be about to	phrase	در شرف بودن	on the point of
+would rather	phrase	ترجیح دادن	prefer
+used to	phrase	قبلاً عادت داشتن	did regularly in the past
+had better	phrase	بهتر است	ought to
+let alone	phrase	چه برسد به	and certainly not
+on the other hand	phrase	از طرف دیگر	contrasting point
+in other words	phrase	به عبارت دیگر	restating
+as long as	phrase	به شرطی که	provided that
+even though	phrase	با اینکه	despite the fact
+so that	phrase	تا اینکه	in order that
+as soon as	phrase	به محض اینکه	immediately when
+no longer	phrase	دیگر نه	not any more
+at once	phrase	فوراً|یکجا	immediately, or all together
+once in a while	phrase	گاهی	occasionally
+all of a sudden	phrase	ناگهان	suddenly
+from time to time	phrase	هر از گاهی	occasionally
+step by step	phrase	قدم‌به‌قدم	gradually
+more or less	phrase	کم‌وبیش	approximately
+sooner or later	phrase	دیر یا زود	eventually
+up to date	phrase	به‌روز	current
+out of date	phrase	قدیمی|منسوخ	no longer current
+state of the art	phrase	پیشرفته	most modern
+cutting edge	phrase	لبه فناوری|پیشرو	most advanced
+real time	phrase	بلادرنگ	happening now
+open source	phrase	متن‌باز	with public source code
+user friendly	phrase	کاربرپسند	easy to use
+best practice	phrase	روش بهینه	recommended method
+action item	phrase	کار قابل‌انجام	task to do
+follow up	phrase	پیگیری	later contact
+touch base	phrase	هماهنگ کردن	make brief contact
+circle back	phrase	دوباره برگشتن به موضوع	return to a topic
+deep dive	phrase	بررسی عمیق	thorough look
+big picture	phrase	تصویر کلی	overall view
+pain point	phrase	نقطه درد	problem that hurts users
+root cause	phrase	علت ریشه‌ای	underlying reason
+edge case	phrase	حالت خاص	unusual situation
+happy path	phrase	مسیر اصلی	normal successful flow
+code review	phrase	بازبینی کد	checking someone's code
+pull request	phrase	درخواست ادغام	proposed code change
+version control	phrase	کنترل نسخه	tracking file history
+machine learning	phrase	یادگیری ماشین	computers learning from data
+artificial intelligence	phrase	هوش مصنوعی	computer intelligence
+spaced repetition	phrase	تکرار فاصله‌دار	reviewing over increasing gaps
+mother tongue	phrase	زبان مادری	first language
+second language	phrase	زبان دوم	language learned later
+false friend	phrase	هم‌ریشه گمراه‌کننده	similar word with a different meaning
+code switching	phrase	تعویض زبانی	mixing languages in speech
+target language	phrase	زبان مقصد	language being learned
+native speaker	phrase	گویشور بومی	person who grew up with a language
+language exchange	phrase	تبادل زبانی	partners teaching each other
+study abroad	phrase	تحصیل در خارج	studying in another country
+gap year	phrase	سال فاصله	year off before study or work
+cover letter	phrase	نامه پوششی	letter with a job application
+job interview	phrase	مصاحبه شغلی	meeting about a job
+work permit	phrase	مجوز کار	permission to work
+public transport	phrase	حمل‌ونقل عمومی	buses and trains
+rush hour	phrase	ساعت شلوغی	busiest travel time
+cost of living	phrase	هزینه زندگی	money needed day to day
+standard of living	phrase	سطح زندگی	level of comfort
+quality of life	phrase	کیفیت زندگی	how good daily life feels
+mental health	phrase	سلامت روان	emotional wellbeing
+work-life balance	phrase	تعادل کار و زندگی	time for work and the rest of life
+comfort zone	phrase	منطقه امن	what feels familiar
+learning curve	phrase	منحنی یادگیری	how hard something is to learn
+long term	phrase	بلندمدت	over a long period
+short term	phrase	کوتاه‌مدت	over a short period
+day off	phrase	روز تعطیل	day without work
+sick leave	phrase	مرخصی استعلاجی	time off for illness
+paid leave	phrase	مرخصی باحقوق	paid time away
+minimum wage	noun	حداقل دستمزد	lowest legal pay
+overtime	noun	اضافه‌کاری	extra working hours
+part time	phrase	پاره‌وقت	not full working hours
+full time	phrase	تمام‌وقت	the whole working week
+self employed	phrase	خویش‌فرما	working for oneself
+small talk	phrase	صحبت کوتاه	light conversation
+body language	phrase	زبان بدن	meaning shown by movement
+eye contact	phrase	تماس چشمی	looking at someone's eyes
+first impression	phrase	برداشت اول	initial judgment
+common ground	phrase	نقطه مشترک	shared interest
+mutual respect	phrase	احترام متقابل	respect both ways
+take for granted	phrase	بدیهی دانستن	fail to appreciate
+bear in mind	phrase	در نظر داشتن	remember
+come to terms	phrase	کنار آمدن	accept a hard fact
+lose track	phrase	رشته از دست رفتن	stop following
+keep track	phrase	پیگیری کردن	continue to follow
+make progress	phrase	پیشرفت کردن	move forward
+make a difference	phrase	تأثیر گذاشتن	have a useful effect
+make an effort	phrase	تلاش کردن	try hard
+take a break	phrase	استراحت کردن	pause
+take a chance	phrase	ریسک کردن	accept a risk
+take responsibility	phrase	مسئولیت پذیرفتن	accept a duty
+meet a deadline	phrase	به مهلت رسیدن	finish on time
+miss a deadline	phrase	از مهلت عقب افتادن	finish too late
+set a goal	phrase	هدف گذاشتن	decide an aim
+reach a goal	phrase	به هدف رسیدن	achieve an aim
+break a habit	phrase	ترک عادت	stop a habit
+build a habit	phrase	عادت ساختن	form a habit
+word of mouth	phrase	سینه به سینه|دهان‌به‌دهان	told by people, not ads
+rule of thumb	phrase	قاعده سرانگشتی	practical rough rule
+food for thought	phrase	مایه فکر	something to think about
+a piece of cake	phrase	مثل آب خوردن	very easy
+hit the books	phrase	مشغول درس شدن	study hard
+learn by heart	phrase	از بر کردن	memorize
+practice makes perfect	phrase	کار نیکو کردن از پر کردن است	skill comes from practice
+better late than never	phrase	دیر رسیدن بهتر از هرگز نرسیدن است	doing it late still helps
+the ball is in your court	phrase	نوبت توست	it is your turn to act
+get the ball rolling	phrase	کار را شروع کردن	begin
+back to square one	phrase	برگشت به خانه اول	starting again
+a steep learning curve	phrase	یادگیری سخت	hard to learn at first
+the tip of the iceberg	phrase	نوک کوه یخ	small visible part
+read between the lines	phrase	از لابه‌لای حرف فهمیدن	understand the implied meaning
+see eye to eye	phrase	هم‌نظر بودن	agree
+on the same page	phrase	هم‌نظر	sharing an understanding
+think outside the box	phrase	خلاق فکر کردن	think in a new way
+burn the midnight oil	phrase	تا دیروقت کار کردن	work late
+call it a day	phrase	کار را تمام کردن	stop for the day
+get cold feet	phrase	جا زدن	become too nervous
+once in a blue moon	phrase	به‌ندرت	very rarely
+when pigs fly	phrase	وقتی که خرما رو نخل سبز بشه	never
+it rings a bell	phrase	آشناست	sounds familiar
+slip one's mind	phrase	از یاد رفتن	be forgotten
+off the top of one's head	phrase	فی‌البداهه	without looking it up
+in a nutshell	phrase	به‌طور خلاصه	in short
+the bottom line	phrase	حرف آخر|نتیجه نهایی	the essential point
+at the end of the day	phrase	آخرش	when everything is considered
+for the time being	phrase	فعلاً	for now
+as a matter of fact	phrase	در واقع	actually
+to be honest	phrase	راستش	speaking frankly
+if I were you	phrase	اگر جای تو بودم	giving advice
+it depends	phrase	بستگی دارد	the answer varies
+I mean	phrase	منظورم این است	clarifying
+you know	phrase	می‌دانی	filler in speech
+sort of	phrase	یه جورایی	to some extent
+kind of	phrase	یه جورایی	to some extent
+a bit	phrase	یک کم	a small amount
+a lot	phrase	خیلی	a large amount
+plenty of	phrase	کلی	more than enough
+a couple of	phrase	چند تا	a small number
+each other	phrase	یکدیگر	one another
+one another	phrase	یکدیگر	each other
+as usual	phrase	مثل همیشه	in the normal way
+on average	phrase	به‌طور متوسط	as a typical amount
+in general	phrase	به‌طور کلی	usually
+in particular	phrase	به‌خصوص	especially
+for example	phrase	برای مثال	as a sample
+that is	phrase	یعنی	in other words
+such as	phrase	مانند	for instance
+according to	phrase	طبق|بنا بر	as stated by
+instead of	phrase	به‌جای	in place of
+because of	phrase	به‌خاطر	for the reason of
+in spite of	phrase	با وجود	despite
+due to	phrase	به‌دلیل	caused by
+thanks to	phrase	به‌خاطر	because of, often positively
+apart from	phrase	جدا از	except for
+along with	phrase	همراه با	together with
+as for	phrase	اما در مورد	turning to
+regardless of	phrase	بدون توجه به	no matter
+in terms of	phrase	از نظر	with regard to
+with respect to	phrase	در رابطه با	concerning
+on behalf of	phrase	از طرف	representing
+in favor of	phrase	موافق	supporting
+in addition	phrase	به‌علاوه	also
+as a result	phrase	در نتیجه	therefore
+for this reason	phrase	به همین دلیل	because of this
+on the contrary	phrase	برعکس	the opposite
+in contrast	phrase	در مقابل	showing difference
+in conclusion	phrase	در پایان	finally
+to sum up	phrase	خلاصه اینکه	to summarize
+first of all	phrase	اول از همه	before anything else
+last but not least	phrase	و نکته آخر که کم‌اهمیت نیست	a final important point
+all in all	phrase	در مجموع	considering everything
+by and large	phrase	روی هم رفته	generally
+little by little	phrase	کم‌کم	gradually
+over and over	phrase	بارها	repeatedly
+now and then	phrase	گاهی	occasionally
+here and there	phrase	این‌ور و آن‌ور	in various places
+sooner or later	phrase	دیر یا زود	eventually
+more and more	phrase	بیشتر و بیشتر	increasingly
+less and less	phrase	کمتر و کمتر	decreasingly
+day after day	phrase	روز از پس روز	continuously
+year after year	phrase	سال به سال	every year
+side by side	phrase	دوشادوش|کنار هم	next to each other
+face to face	phrase	رودررو	in person
+one by one	phrase	یکی‌یکی	separately in sequence
+bit by bit	phrase	ذره‌ذره	gradually
+word for word	phrase	کلمه‌به‌کلمه	exactly as said
+up to you	phrase	با خودت است	your decision
+no problem	phrase	مشکلی نیست	it is fine
+never mind	phrase	مهم نیست|بی‌خیال	do not worry
+excuse me	phrase	ببخشید	polite interruption
+I'm sorry	phrase	متأسفم	apology
+thank you	phrase	متشکرم	gratitude
+you're welcome	phrase	خواهش می‌کنم	reply to thanks
+how come	phrase	چرا|چطور شد	why, informally
+what if	phrase	اگر این‌طور شود چه	supposing
+even so	phrase	با این حال	nevertheless
+either way	phrase	در هر صورت	whichever happens
+in case	phrase	مبادا|برای احتیاط	as a precaution
+just in case	phrase	محض احتیاط	as a precaution
+no matter	phrase	فرقی نمی‌کند	regardless
+as if	phrase	انگار	as though
+as though	phrase	انگار	as if
+so far	phrase	تا حالا	until now
+from now on	phrase	از این به بعد	starting now
+up to now	phrase	تا این لحظه	until this moment
+at the moment	phrase	الان	right now
+these days	phrase	این روزها	currently
+in the meantime	phrase	در این فاصله	until then
+at first	phrase	اولش	in the beginning
+at last	phrase	بالاخره	finally
+in the end	phrase	در نهایت	finally
+from scratch	phrase	از صفر	from nothing
+on purpose	phrase	عمداً	intentionally
+by accident	phrase	اتفاقی	not on purpose
+by mistake	phrase	اشتباهی	unintentionally wrong
+in advance	phrase	از قبل	beforehand
+in public	phrase	در جمع	where others can see
+in private	phrase	در خلوت	not in public
+in person	phrase	حضوری	face to face
+online	adverb	آنلاین|برخط	on the internet
+offline	adverb	آفلاین	not connected
