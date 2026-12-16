@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Save English words from any page into your Leitner box.",
   "permissions": ["storage", "contextMenus", "activeTab"],
-  "host_permissions": ["https://*/*", "http://*/*"],
+  "host_permissions": ["https://atqkftzetzekhvmneybg.supabase.co/*"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

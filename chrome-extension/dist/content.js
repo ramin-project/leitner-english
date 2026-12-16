@@ -7,17 +7,13 @@ function normalizeHeadword(input) {
   return word;
 }
 
+// src/config.ts
+var SUPABASE_URL = "https://atqkftzetzekhvmneybg.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0cWtmdHpldHpla2h2bW5leWJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDMzOTAsImV4cCI6MjExMjY3OTM5MH0.kMFYa5ZW9cxbaCEP8skgTIq4NCeskH4D8JP_4O--drw";
+
 // src/storage.ts
-var URL_KEY = "supabaseUrl";
-var ANON_KEY = "supabaseAnonKey";
 var SESSION_KEY = "session";
-async function getConfig() {
-  const stored = await chrome.storage.local.get([URL_KEY, ANON_KEY]);
-  return {
-    url: String(stored[URL_KEY] ?? "").replace(/\/$/, ""),
-    anonKey: String(stored[ANON_KEY] ?? "")
-  };
-}
+var LEGACY_KEYS = ["supabaseUrl", "supabaseAnonKey"];
 async function getSession() {
   const stored = await chrome.storage.local.get(SESSION_KEY);
   const session = stored[SESSION_KEY];
@@ -25,49 +21,40 @@ async function getSession() {
   return session;
 }
 async function saveSession(session) {
+  await chrome.storage.local.remove(LEGACY_KEYS);
   if (!session) {
     await chrome.storage.local.remove(SESSION_KEY);
     return;
   }
   await chrome.storage.local.set({ [SESSION_KEY]: session });
 }
-function configReady(config) {
-  return config.url.startsWith("https://") && config.anonKey.length > 20;
-}
 
 // src/api.ts
-async function requireConfig() {
-  const config = await getConfig();
-  if (!configReady(config)) {
-    throw new Error("Add your Supabase URL and anon key in the extension popup.");
-  }
-  return config;
-}
 function sessionFrom(payload, email) {
   if (!payload.access_token || !payload.refresh_token) {
-    throw new Error("Confirm your email, then sign in. Supabase did not return a session.");
+    throw new Error("\u0646\u0634\u0633\u062A \u0633\u0627\u062E\u062A\u0647 \u0646\u0634\u062F. \u0627\u0632 \u0627\u067E \u06A9\u062F \u062A\u0627\u0632\u0647 \u0628\u06AF\u06CC\u0631\u06CC\u062F. / No session was returned.");
   }
+  const expiresAt = payload.expires_at && payload.expires_at > 1e10 ? Math.floor(payload.expires_at / 1e3) : payload.expires_at;
   return {
     access_token: payload.access_token,
     refresh_token: payload.refresh_token,
-    expires_at: Math.floor(Date.now() / 1e3) + (payload.expires_in ?? 3600),
-    email: payload.user?.email || email
+    expires_at: expiresAt ?? Math.floor(Date.now() / 1e3) + (payload.expires_in ?? 3600),
+    email: payload.email || payload.user?.email || email
   };
 }
 async function validSession() {
-  const config = await requireConfig();
   const current = await getSession();
-  if (!current) throw new Error("Sign in from the extension popup first.");
+  if (!current) throw new Error("\u0627\u0648\u0644 \u0627\u0641\u0632\u0648\u0646\u0647 \u0631\u0627 \u0628\u0627 \u06A9\u062F \u0627\u067E \u0648\u0635\u0644 \u06A9\u0646\u06CC\u062F. / Connect with the code from the phone app.");
   if (current.expires_at * 1e3 > Date.now() + 6e4) return current;
-  const response = await fetch(`${config.url}/auth/v1/token?grant_type=refresh_token`, {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
     method: "POST",
-    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ refresh_token: current.refresh_token })
   });
   const payload = await response.json();
   if (!response.ok) {
     await saveSession(null);
-    throw new Error("Your session expired. Sign in again.");
+    throw new Error("\u0646\u0634\u0633\u062A \u062A\u0645\u0627\u0645 \u0634\u062F. \u0627\u0632 \u0627\u067E \u06A9\u062F \u062A\u0627\u0632\u0647 \u0628\u06AF\u06CC\u0631\u06CC\u062F. / Session expired. Enter a new code.");
   }
   const next = sessionFrom(payload, current.email);
   await saveSession(next);
@@ -76,12 +63,11 @@ async function validSession() {
 async function enrichWord(input) {
   const normalized = normalizeHeadword(input.word);
   if (!normalized) throw new Error("Select one to three English words.");
-  const config = await requireConfig();
   const session = await validSession();
-  const response = await fetch(`${config.url}/functions/v1/enrich-word`, {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/enrich-word`, {
     method: "POST",
     headers: {
-      apikey: config.anonKey,
+      apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${session.access_token}`,
       "Content-Type": "application/json"
     },

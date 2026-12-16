@@ -10,6 +10,7 @@ export function AuthForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
   if (!auth.configured) {
@@ -26,8 +27,9 @@ export function AuthForm() {
   return (
     <Card>
       <Title>{mode === "signin" ? "ورود" : "ساخت حساب"}</Title>
-      <Muted>همان ایمیل و رمز اپ موبایل و افزونه کروم. جلسه در گوشی ذخیره می‌شود.</Muted>
+      <Muted>ثبت‌نام و ورود فقط در همین اپ است. افزونه کروم با کد یک‌بارمصرف وصل می‌شود.</Muted>
       {error ? <ErrorText>{error}</ErrorText> : null}
+      {notice ? <Muted>{notice}</Muted> : null}
       <TextInput
         value={email}
         onChangeText={setEmail}
@@ -51,7 +53,14 @@ export function AuthForm() {
         onPress={() => {
           setBusy(true);
           setError("");
-          const action = mode === "signin" ? auth.signIn(email, password) : auth.signUp(email, password);
+          setNotice("");
+          const action = mode === "signin"
+            ? auth.signIn(email, password)
+            : auth.signUp(email, password).then((result) => {
+                if (result === "confirm-email") {
+                  setNotice("لینک تأیید به ایمیل فرستاده شد. همان لینک را روی این گوشی باز کنید تا وارد شوید.");
+                }
+              });
           action.catch((caught: unknown) => setError(caught instanceof Error ? caught.message : "خطا")).finally(() => setBusy(false));
         }}
       />
@@ -61,6 +70,7 @@ export function AuthForm() {
         onPress={() => {
           setMode(mode === "signin" ? "signup" : "signin");
           setError("");
+          setNotice("");
         }}
       />
     </Card>

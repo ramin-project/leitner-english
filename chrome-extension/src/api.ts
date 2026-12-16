@@ -1,5 +1,6 @@
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.ts";
 import { normalizeHeadword } from "../../shared/src/leitner.ts";
-import { configReady, getConfig, getSession, saveSession, type StoredSession } from "./storage.ts";
+import { getSession, saveSession, type StoredSession } from "./storage.ts";
 
 export interface Enrichment {
   word: string;
@@ -46,6 +47,8 @@ interface AuthPayload {
   access_token?: string;
   refresh_token?: string;
   expires_in?: number;
+  expires_at?: number;
+  email?: string;
   user?: { email?: string };
   error_description?: string;
   msg?: string;
@@ -57,81 +60,63 @@ function authError(payload: AuthPayload, fallback: string): string {
   return payload.error_description || payload.msg || payload.message || payload.error || fallback;
 }
 
-async function requireConfig() {
-  const config = await getConfig();
-  if (!configReady(config)) {
-    throw new Error("Add your Supabase URL and anon key in the extension popup.");
-  }
-  return config;
-}
-
 function sessionFrom(payload: AuthPayload, email: string): StoredSession {
   if (!payload.access_token || !payload.refresh_token) {
-    throw new Error("Confirm your email, then sign in. Supabase did not return a session.");
+    throw new Error("نشست ساخته نشد. از اپ کد تازه بگیرید. / No session was returned.");
   }
+  const expiresAt = payload.expires_at && payload.expires_at > 10_000_000_000
+    ? Math.floor(payload.expires_at / 1000)
+    : payload.expires_at;
   return {
     access_token: payload.access_token,
     refresh_token: payload.refresh_token,
-    expires_at: Math.floor(Date.now() / 1000) + (payload.expires_in ?? 3600),
-    email: payload.user?.email || email,
+    expires_at: expiresAt ?? Math.floor(Date.now() / 1000) + (payload.expires_in ?? 3600),
+    email: payload.email || payload.user?.email || email,
   };
 }
 
-export async function signIn(email: string, password: string): Promise<StoredSession> {
-  const config = await requireConfig();
-  const response = await fetch(`${config.url}/auth/v1/token?grant_type=password`, {
+export async function connectWithCode(code: string): Promise<StoredSession> {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/redeem-extension-code`, {
     method: "POST",
-    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ code }),
   });
-  const payload = (await response.json()) as AuthPayload;
-  if (!response.ok) throw new Error(authError(payload, "Could not sign in."));
-  const session = sessionFrom(payload, email);
-  await saveSession(session);
-  return session;
-}
-
-export async function signUp(email: string, password: string): Promise<StoredSession> {
-  const config = await requireConfig();
-  const response = await fetch(`${config.url}/auth/v1/signup`, {
-    method: "POST",
-    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
-  const payload = (await response.json()) as AuthPayload;
-  if (!response.ok) throw new Error(authError(payload, "Could not create the account."));
-  const session = sessionFrom(payload, email);
+  const payload = (await response.json().catch(() => ({}))) as AuthPayload;
+  if (!response.ok) throw new Error(authError(payload, "اتصال ناموفق بود. / Could not connect."));
+  const session = sessionFrom(payload, "");
   await saveSession(session);
   return session;
 }
 
 export async function signOut(): Promise<void> {
-  const config = await getConfig();
   const session = await getSession();
-  if (session && configReady(config)) {
-    await fetch(`${config.url}/auth/v1/logout`, {
+  if (session) {
+    await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
       method: "POST",
-      headers: { apikey: config.anonKey, Authorization: `Bearer ${session.access_token}` },
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}` },
     }).catch(() => undefined);
   }
   await saveSession(null);
 }
 
 export async function validSession(): Promise<StoredSession> {
-  const config = await requireConfig();
   const current = await getSession();
-  if (!current) throw new Error("Sign in from the extension popup first.");
+  if (!current) throw new Error("اول افزونه را با کد اپ وصل کنید. / Connect with the code from the phone app.");
   if (current.expires_at * 1000 > Date.now() + 60_000) return current;
 
-  const response = await fetch(`${config.url}/auth/v1/token?grant_type=refresh_token`, {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
     method: "POST",
-    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ refresh_token: current.refresh_token }),
   });
   const payload = (await response.json()) as AuthPayload;
   if (!response.ok) {
     await saveSession(null);
-    throw new Error("Your session expired. Sign in again.");
+    throw new Error("نشست تمام شد. از اپ کد تازه بگیرید. / Session expired. Enter a new code.");
   }
   const next = sessionFrom(payload, current.email);
   await saveSession(next);
@@ -139,18 +124,17 @@ export async function validSession(): Promise<StoredSession> {
 }
 
 async function rest(path: string, prefer?: string): Promise<Response> {
-  const config = await requireConfig();
   const session = await validSession();
   const headers: Record<string, string> = {
-    apikey: config.anonKey,
+    apikey: SUPABASE_ANON_KEY,
     Authorization: `Bearer ${session.access_token}`,
     Accept: "application/json",
   };
   if (prefer) headers.Prefer = prefer;
-  const response = await fetch(`${config.url}/rest/v1/${path}`, { headers });
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers });
   if (response.status === 401) {
     await saveSession(null);
-    throw new Error("Your session expired. Sign in again.");
+    throw new Error("نشست تمام شد. از اپ کد تازه بگیرید. / Session expired. Enter a new code.");
   }
   if (!response.ok) {
     const payload = (await response.json().catch(() => ({}))) as { message?: string };
@@ -189,12 +173,11 @@ export async function enrichWord(input: {
 }): Promise<EnrichResponse> {
   const normalized = normalizeHeadword(input.word);
   if (!normalized) throw new Error("Select one to three English words.");
-  const config = await requireConfig();
   const session = await validSession();
-  const response = await fetch(`${config.url}/functions/v1/enrich-word`, {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/enrich-word`, {
     method: "POST",
     headers: {
-      apikey: config.anonKey,
+      apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${session.access_token}`,
       "Content-Type": "application/json",
     },

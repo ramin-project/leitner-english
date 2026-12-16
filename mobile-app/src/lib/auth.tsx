@@ -1,5 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
+import * as Linking from "expo-linking";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { authRedirectUrl, completeAuthFromUrl } from "./auth-link";
 import { isSupabaseConfigured, supabase } from "./supabase";
 
 interface AuthValue {
@@ -7,7 +9,7 @@ interface AuthValue {
   loading: boolean;
   session: Session | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string) => Promise<"session" | "confirm-email">;
   signOut: () => Promise<void>;
 }
 
@@ -34,9 +36,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       if (next) void supabase.rpc("ensure_leitner_settings");
     });
+
+    const onUrl = (url: string | null) => {
+      if (!url) return;
+      void completeAuthFromUrl(url);
+    };
+    void Linking.getInitialURL().then(onUrl);
+    const subscription = Linking.addEventListener("url", ({ url }) => onUrl(url));
+
     return () => {
       active = false;
       data.subscription.unsubscribe();
+      subscription.remove();
     };
   }, []);
 
@@ -50,9 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw new Error(messageFrom(error, "ورود انجام نشد."));
       },
       async signUp(email, password) {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo: authRedirectUrl() },
+        });
         if (error) throw new Error(messageFrom(error, "ساخت حساب انجام نشد."));
-        if (!data.session) throw new Error("ایمیل را تأیید کنید، بعد وارد شوید.");
+        return data.session ? "session" : "confirm-email";
       },
       async signOut() {
         const { error } = await supabase.auth.signOut();

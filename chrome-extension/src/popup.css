@@ -83,6 +83,14 @@ input {
   color: var(--ink);
 }
 
+.code-input {
+  letter-spacing: 0.18em;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .row { display: flex; gap: 8px; margin-top: 10px; }
 
 .row button, .primary, .ghost {

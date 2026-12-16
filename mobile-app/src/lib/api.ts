@@ -38,6 +38,10 @@ export function generateParagraph(input: { date?: string; forceRegenerate?: bool
   return callFunction("generate-daily-paragraph", input);
 }
 
+export function createExtensionCode(): Promise<{ code: string; expiresAt: string }> {
+  return callFunction("create-extension-code", {});
+}
+
 export async function loadWords(): Promise<WordRow[]> {
   const { data, error } = await supabase.from("words").select("*").order("created_at", { ascending: false });
   if (error) throw new Error(error.message);

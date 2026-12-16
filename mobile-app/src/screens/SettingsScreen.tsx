@@ -1,15 +1,18 @@
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { DEFAULT_INTERVALS, settingsError, type LeitnerSettings } from "../../../shared/src/leitner";
 import { AuthForm } from "../components/AuthForm";
 import { Card, ErrorText, Loading, Muted, PrimaryButton, Screen, Stepper } from "../components/ui";
 import { loadSettings, saveSettings } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { theme } from "../theme";
+import type { WordsStackParamList } from "../navigation/types";
 
 export function SettingsScreen() {
   const auth = useAuth();
+  const navigation = useNavigation<NativeStackNavigationProp<WordsStackParamList>>();
   const [settings, setSettings] = useState<LeitnerSettings | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -38,7 +41,21 @@ export function SettingsScreen() {
       </Screen>
     );
   }
-  if (!settings) return <Loading />;
+  const connectCard = (
+    <Card>
+      <Muted>ورود و ثبت‌نام فقط در همین اپ است. برای ذخیره واژه از کروم، یک کد یک‌بارمصرف بسازید.</Muted>
+      <PrimaryButton label="اتصال افزونه کروم" onPress={() => navigation.navigate("ConnectExtension")} />
+    </Card>
+  );
+
+  if (!settings) {
+    return (
+      <Screen>
+        {error ? <ErrorText>{error}</ErrorText> : <Loading />}
+        {connectCard}
+      </Screen>
+    );
+  }
 
   function resizeBoxes(count: number) {
     setSettings((current) => {
@@ -55,6 +72,7 @@ export function SettingsScreen() {
         <Muted>{`متصل: ${auth.session.user.email ?? "حساب"}`}</Muted>
         <Muted>همگام با سوپابیس. خانه‌ها، فاصله مرور و سقف روزانه همین‌جا ذخیره می‌شود.</Muted>
       </Card>
+      {connectCard}
       {error ? <ErrorText>{error}</ErrorText> : null}
       {notice ? <Muted>{notice}</Muted> : null}
       <Stepper label="تعداد خانه‌ها" value={settings.numBoxes} min={3} max={7} onChange={resizeBoxes} />
