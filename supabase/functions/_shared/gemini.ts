@@ -9,7 +9,7 @@ export async function geminiJson<T>(prompt: string, schema: GeminiSchema): Promi
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not set. Add it in Supabase secrets.");
   }
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const response = await fetch(url, {
     method: "POST",
