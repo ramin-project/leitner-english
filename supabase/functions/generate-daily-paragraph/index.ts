@@ -1,5 +1,5 @@
 import { isAuthed, requireUser } from "../_shared/auth.ts";
-import { geminiJson } from "../_shared/gemini.ts";
+import { geminiJson, httpStatusFromError } from "../_shared/gemini.ts";
 import { json, preflight } from "../_shared/http.ts";
 import { asStringArray, normalizeHeadword } from "../_shared/words.ts";
 
@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected error";
-    return json({ error: message }, 500);
+    return json({ error: message }, httpStatusFromError(error));
   }
 });
 

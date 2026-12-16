@@ -85,14 +85,15 @@ supabase db push
 
 ### Gemini and Edge Functions
 
-Create a key at [Google AI Studio](https://aistudio.google.com/apikey). The functions call `generativelanguage.googleapis.com` and default to `gemini-2.5-flash`. Override the model with the `GEMINI_MODEL` secret if you want another Gemini model id.
+Create a key at [Google AI Studio](https://aistudio.google.com/apikey). The functions call `generativelanguage.googleapis.com` and default to `gemini-3.5-flash-lite`. Override the model with the `GEMINI_MODEL` secret if you want another Gemini model id. A 429, 500, or 503 is retried with a short backoff, then the function tries `GEMINI_FALLBACK_MODELS` (by default `gemini-2.5-flash-lite` and `gemini-2.0-flash-lite`). If every attempt fails, the app and the extension show: «سرویس هوش مصنوعی الان شلوغ است. چند لحظه صبر کنید و دوباره تلاش کنید.»
 
 From the repo root, with the [Supabase CLI](https://supabase.com/docs/guides/cli) installed and the project linked:
 
 ```bash
 supabase secrets set GEMINI_API_KEY=your_key
 # optional:
-# supabase secrets set GEMINI_MODEL=gemini-2.5-flash
+# supabase secrets set GEMINI_MODEL=gemini-3.5-flash-lite
+# supabase secrets set GEMINI_FALLBACK_MODELS=gemini-2.5-flash-lite,gemini-2.0-flash-lite
 # supabase secrets set EXTENSION_CODE_PEPPER=a-long-random-string
 supabase functions deploy enrich-word --use-api
 supabase functions deploy generate-daily-paragraph --use-api
