@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { DictionaryScreen } from "../screens/DictionaryScreen";
 import { ReadingScreen } from "../screens/ReadingScreen";
 import { ReviewScreen } from "../screens/ReviewScreen";
+import { ConnectExtensionScreen } from "../screens/ConnectExtensionScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { WordDetailScreen } from "../screens/WordDetailScreen";
 import { WordsScreen } from "../screens/WordsScreen";
@@ -26,6 +27,7 @@ function WordsStack() {
       <Stack.Screen name="WordList" component={WordsScreen} options={{ title: "لغات و تنظیمات" }} />
       <Stack.Screen name="WordDetail" component={WordDetailScreen} options={{ title: "واژه" }} />
       <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: "تنظیمات لایتنر" }} />
+      <Stack.Screen name="ConnectExtension" component={ConnectExtensionScreen} options={{ title: "اتصال افزونه کروم" }} />
     </Stack.Navigator>
   );
 }

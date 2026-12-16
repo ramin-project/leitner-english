@@ -1,11 +1,10 @@
-import { enrichWord, loadDashboard, signIn, signOut, signUp, type Dashboard, type EnrichResponse } from "./api.ts";
-import { getConfig, getSession, saveConfig } from "./storage.ts";
+import { connectWithCode, enrichWord, loadDashboard, signOut, type Dashboard, type EnrichResponse } from "./api.ts";
+import { getSession } from "./storage.ts";
 
 const popupRoot = document.querySelector<HTMLElement>("#app");
 if (!popupRoot) throw new Error("Missing popup root");
 const app: HTMLElement = popupRoot;
 
-let mode: "signin" | "signup" = "signin";
 let busy = false;
 let error = "";
 let lookup: EnrichResponse | null = null;
@@ -24,7 +23,7 @@ function field(label: string, input: HTMLInputElement): HTMLElement {
 }
 
 async function render(): Promise<void> {
-  const [config, session] = await Promise.all([getConfig(), getSession()]);
+  const session = await getSession();
   app.replaceChildren();
 
   const brand = el("div", "brand");
@@ -36,91 +35,58 @@ async function render(): Promise<void> {
 
   if (error) app.append(el("div", "error", error));
 
-  const connection = el("section", "card");
-  const url = document.createElement("input");
-  url.value = config.url;
-  url.placeholder = "https://YOUR_PROJECT.supabase.co";
-  url.autocomplete = "off";
-  const anon = document.createElement("input");
-  anon.value = config.anonKey;
-  anon.placeholder = "anon public key";
-  anon.autocomplete = "off";
-  connection.append(
-    el("p", "hint", "Project URL and the anon key from Supabase → Settings → API. The same project as the phone app."),
-    field("Supabase URL", url),
-    field("Anon key", anon),
-  );
-  const save = el("button", "ghost", "Save connection");
-  save.type = "button";
-  save.addEventListener("click", async () => {
-    error = "";
-    await saveConfig({ url: url.value.trim(), anonKey: anon.value.trim() });
-    error = "";
-    await render();
-  });
-  connection.append(save);
-  app.append(connection);
-
   if (!session) {
     const auth = el("section", "card");
-    const email = document.createElement("input");
-    email.type = "email";
-    email.placeholder = "you@example.com";
-    email.autocomplete = "username";
-    const password = document.createElement("input");
-    password.type = "password";
-    password.placeholder = "At least 6 characters";
-    password.autocomplete = mode === "signup" ? "new-password" : "current-password";
-    auth.append(field("Email", email), field("Password", password));
-    const row = el("div", "row");
-    const submit = el("button", "primary", busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in");
+    const code = document.createElement("input");
+    code.className = "code-input";
+    code.placeholder = "AB23 CD4E";
+    code.autocomplete = "one-time-code";
+    code.spellcheck = false;
+    code.maxLength = 12;
+    code.autocapitalize = "characters";
+    auth.append(
+      el("p", "hint", "در اپ گوشی: تنظیمات ← اتصال افزونه کروم. کد را اینجا بنویسید. Sign-up stays in the phone app."),
+      field("کد اتصال", code),
+    );
+    const submit = el("button", "primary", busy ? "در حال اتصال…" : "اتصال");
     submit.type = "button";
     submit.disabled = busy;
-    const toggle = el("button", "ghost", mode === "signup" ? "Have an account?" : "Create account");
-    toggle.type = "button";
-    toggle.addEventListener("click", () => {
-      mode = mode === "signup" ? "signin" : "signup";
-      error = "";
-      void render();
-    });
     submit.addEventListener("click", async () => {
       busy = true;
       error = "";
       lookup = null;
-      await saveConfig({ url: url.value.trim(), anonKey: anon.value.trim() });
       try {
-        if (mode === "signup") await signUp(email.value.trim(), password.value);
-        else await signIn(email.value.trim(), password.value);
+        await connectWithCode(code.value);
       } catch (caught) {
-        error = caught instanceof Error ? caught.message : "Auth failed";
+        error = caught instanceof Error ? caught.message : "اتصال ناموفق بود.";
       } finally {
         busy = false;
         await render();
       }
     });
-    row.append(submit, toggle);
-    auth.append(row);
+    auth.append(submit);
     app.append(auth);
     return;
   }
 
   let dashboard: Dashboard | null = null;
+  let dashboardError = "";
   try {
     dashboard = await loadDashboard();
   } catch (caught) {
-    error = caught instanceof Error ? caught.message : "Could not load your words.";
+    dashboardError = caught instanceof Error ? caught.message : "Could not load your words.";
   }
-  if (error && !app.querySelector(".error")) app.prepend(el("div", "error", error));
+  if (dashboardError) app.append(el("div", "error", dashboardError));
 
   const account = el("section", "card");
-  account.append(el("p", "hint", dashboard?.email || session.email));
+  account.append(el("p", "hint", dashboard?.email || session.email || "متصل به حساب گوشی"));
   const stats = el("div", "stats");
   const total = el("div", "stat");
   total.append(el("b", undefined, String(dashboard?.total ?? "–")), el("span", undefined, "Saved words"));
   const due = el("div", "stat");
   due.append(el("b", undefined, String(dashboard?.due ?? "–")), el("span", undefined, "Due now"));
   stats.append(total, due);
-  const out = el("button", "ghost", "Sign out");
+  const out = el("button", "ghost", "قطع اتصال");
   out.type = "button";
   out.addEventListener("click", async () => {
     await signOut();

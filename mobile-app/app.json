@@ -2,6 +2,7 @@
   "expo": {
     "name": "Leitner English",
     "slug": "leitner-english",
+    "scheme": "leitner-english",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

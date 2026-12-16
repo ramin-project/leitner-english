@@ -19,8 +19,8 @@ port = 54323
 
 [auth]
 enabled = true
-site_url = "http://localhost:8081"
-additional_redirect_urls = ["http://localhost:8081"]
+site_url = "leitner-english://auth/callback"
+additional_redirect_urls = ["leitner-english://auth/callback", "leitner-english://**", "exp://**"]
 jwt_expiry = 3600
 enable_signup = true
 
@@ -33,3 +33,9 @@ verify_jwt = true
 
 [functions.generate-daily-paragraph]
 verify_jwt = true
+
+[functions.create-extension-code]
+verify_jwt = true
+
+[functions.redeem-extension-code]
+verify_jwt = false

@@ -1,3 +1,7 @@
+// src/config.ts
+var SUPABASE_URL = "https://atqkftzetzekhvmneybg.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF0cWtmdHpldHpla2h2bW5leWJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDMzOTAsImV4cCI6MjExMjY3OTM5MH0.kMFYa5ZW9cxbaCEP8skgTIq4NCeskH4D8JP_4O--drw";
+
 // ../shared/src/leitner.ts
 var PHRASE = /^[a-z]+(?:['-][a-z]+)?(?: [a-z]+(?:['-][a-z]+)?){0,2}$/;
 function normalizeHeadword(input) {
@@ -8,22 +12,8 @@ function normalizeHeadword(input) {
 }
 
 // src/storage.ts
-var URL_KEY = "supabaseUrl";
-var ANON_KEY = "supabaseAnonKey";
 var SESSION_KEY = "session";
-async function getConfig() {
-  const stored = await chrome.storage.local.get([URL_KEY, ANON_KEY]);
-  return {
-    url: String(stored[URL_KEY] ?? "").replace(/\/$/, ""),
-    anonKey: String(stored[ANON_KEY] ?? "")
-  };
-}
-async function saveConfig(config) {
-  await chrome.storage.local.set({
-    [URL_KEY]: config.url.replace(/\/$/, ""),
-    [ANON_KEY]: config.anonKey.trim()
-  });
-}
+var LEGACY_KEYS = ["supabaseUrl", "supabaseAnonKey"];
 async function getSession() {
   const stored = await chrome.storage.local.get(SESSION_KEY);
   const session = stored[SESSION_KEY];
@@ -31,107 +21,86 @@ async function getSession() {
   return session;
 }
 async function saveSession(session) {
+  await chrome.storage.local.remove(LEGACY_KEYS);
   if (!session) {
     await chrome.storage.local.remove(SESSION_KEY);
     return;
   }
   await chrome.storage.local.set({ [SESSION_KEY]: session });
 }
-function configReady(config) {
-  return config.url.startsWith("https://") && config.anonKey.length > 20;
-}
 
 // src/api.ts
 function authError(payload, fallback) {
   return payload.error_description || payload.msg || payload.message || payload.error || fallback;
 }
-async function requireConfig() {
-  const config = await getConfig();
-  if (!configReady(config)) {
-    throw new Error("Add your Supabase URL and anon key in the extension popup.");
-  }
-  return config;
-}
 function sessionFrom(payload, email) {
   if (!payload.access_token || !payload.refresh_token) {
-    throw new Error("Confirm your email, then sign in. Supabase did not return a session.");
+    throw new Error("\u0646\u0634\u0633\u062A \u0633\u0627\u062E\u062A\u0647 \u0646\u0634\u062F. \u0627\u0632 \u0627\u067E \u06A9\u062F \u062A\u0627\u0632\u0647 \u0628\u06AF\u06CC\u0631\u06CC\u062F. / No session was returned.");
   }
+  const expiresAt = payload.expires_at && payload.expires_at > 1e10 ? Math.floor(payload.expires_at / 1e3) : payload.expires_at;
   return {
     access_token: payload.access_token,
     refresh_token: payload.refresh_token,
-    expires_at: Math.floor(Date.now() / 1e3) + (payload.expires_in ?? 3600),
-    email: payload.user?.email || email
+    expires_at: expiresAt ?? Math.floor(Date.now() / 1e3) + (payload.expires_in ?? 3600),
+    email: payload.email || payload.user?.email || email
   };
 }
-async function signIn(email, password) {
-  const config = await requireConfig();
-  const response = await fetch(`${config.url}/auth/v1/token?grant_type=password`, {
+async function connectWithCode(code) {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/redeem-extension-code`, {
     method: "POST",
-    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password })
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ code })
   });
-  const payload = await response.json();
-  if (!response.ok) throw new Error(authError(payload, "Could not sign in."));
-  const session = sessionFrom(payload, email);
-  await saveSession(session);
-  return session;
-}
-async function signUp(email, password) {
-  const config = await requireConfig();
-  const response = await fetch(`${config.url}/auth/v1/signup`, {
-    method: "POST",
-    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password })
-  });
-  const payload = await response.json();
-  if (!response.ok) throw new Error(authError(payload, "Could not create the account."));
-  const session = sessionFrom(payload, email);
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(authError(payload, "\u0627\u062A\u0635\u0627\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F. / Could not connect."));
+  const session = sessionFrom(payload, "");
   await saveSession(session);
   return session;
 }
 async function signOut() {
-  const config = await getConfig();
   const session = await getSession();
-  if (session && configReady(config)) {
-    await fetch(`${config.url}/auth/v1/logout`, {
+  if (session) {
+    await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
       method: "POST",
-      headers: { apikey: config.anonKey, Authorization: `Bearer ${session.access_token}` }
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}` }
     }).catch(() => void 0);
   }
   await saveSession(null);
 }
 async function validSession() {
-  const config = await requireConfig();
   const current = await getSession();
-  if (!current) throw new Error("Sign in from the extension popup first.");
+  if (!current) throw new Error("\u0627\u0648\u0644 \u0627\u0641\u0632\u0648\u0646\u0647 \u0631\u0627 \u0628\u0627 \u06A9\u062F \u0627\u067E \u0648\u0635\u0644 \u06A9\u0646\u06CC\u062F. / Connect with the code from the phone app.");
   if (current.expires_at * 1e3 > Date.now() + 6e4) return current;
-  const response = await fetch(`${config.url}/auth/v1/token?grant_type=refresh_token`, {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
     method: "POST",
-    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ refresh_token: current.refresh_token })
   });
   const payload = await response.json();
   if (!response.ok) {
     await saveSession(null);
-    throw new Error("Your session expired. Sign in again.");
+    throw new Error("\u0646\u0634\u0633\u062A \u062A\u0645\u0627\u0645 \u0634\u062F. \u0627\u0632 \u0627\u067E \u06A9\u062F \u062A\u0627\u0632\u0647 \u0628\u06AF\u06CC\u0631\u06CC\u062F. / Session expired. Enter a new code.");
   }
   const next = sessionFrom(payload, current.email);
   await saveSession(next);
   return next;
 }
 async function rest(path, prefer) {
-  const config = await requireConfig();
   const session = await validSession();
   const headers = {
-    apikey: config.anonKey,
+    apikey: SUPABASE_ANON_KEY,
     Authorization: `Bearer ${session.access_token}`,
     Accept: "application/json"
   };
   if (prefer) headers.Prefer = prefer;
-  const response = await fetch(`${config.url}/rest/v1/${path}`, { headers });
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers });
   if (response.status === 401) {
     await saveSession(null);
-    throw new Error("Your session expired. Sign in again.");
+    throw new Error("\u0646\u0634\u0633\u062A \u062A\u0645\u0627\u0645 \u0634\u062F. \u0627\u0632 \u0627\u067E \u06A9\u062F \u062A\u0627\u0632\u0647 \u0628\u06AF\u06CC\u0631\u06CC\u062F. / Session expired. Enter a new code.");
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
@@ -162,12 +131,11 @@ async function loadDashboard() {
 async function enrichWord(input) {
   const normalized = normalizeHeadword(input.word);
   if (!normalized) throw new Error("Select one to three English words.");
-  const config = await requireConfig();
   const session = await validSession();
-  const response = await fetch(`${config.url}/functions/v1/enrich-word`, {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/enrich-word`, {
     method: "POST",
     headers: {
-      apikey: config.anonKey,
+      apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${session.access_token}`,
       "Content-Type": "application/json"
     },
@@ -182,7 +150,6 @@ async function enrichWord(input) {
 var popupRoot = document.querySelector("#app");
 if (!popupRoot) throw new Error("Missing popup root");
 var app = popupRoot;
-var mode = "signin";
 var busy = false;
 var error = "";
 var lookup = null;
@@ -198,7 +165,7 @@ function field(label, input) {
   return wrap;
 }
 async function render() {
-  const [config, session] = await Promise.all([getConfig(), getSession()]);
+  const session = await getSession();
   app.replaceChildren();
   const brand = el("div", "brand");
   brand.append(el("div", "mark", "L"));
@@ -207,88 +174,56 @@ async function render() {
   brand.append(titles);
   app.append(brand);
   if (error) app.append(el("div", "error", error));
-  const connection = el("section", "card");
-  const url = document.createElement("input");
-  url.value = config.url;
-  url.placeholder = "https://YOUR_PROJECT.supabase.co";
-  url.autocomplete = "off";
-  const anon = document.createElement("input");
-  anon.value = config.anonKey;
-  anon.placeholder = "anon public key";
-  anon.autocomplete = "off";
-  connection.append(
-    el("p", "hint", "Project URL and the anon key from Supabase \u2192 Settings \u2192 API. The same project as the phone app."),
-    field("Supabase URL", url),
-    field("Anon key", anon)
-  );
-  const save = el("button", "ghost", "Save connection");
-  save.type = "button";
-  save.addEventListener("click", async () => {
-    error = "";
-    await saveConfig({ url: url.value.trim(), anonKey: anon.value.trim() });
-    error = "";
-    await render();
-  });
-  connection.append(save);
-  app.append(connection);
   if (!session) {
     const auth = el("section", "card");
-    const email = document.createElement("input");
-    email.type = "email";
-    email.placeholder = "you@example.com";
-    email.autocomplete = "username";
-    const password = document.createElement("input");
-    password.type = "password";
-    password.placeholder = "At least 6 characters";
-    password.autocomplete = mode === "signup" ? "new-password" : "current-password";
-    auth.append(field("Email", email), field("Password", password));
-    const row = el("div", "row");
-    const submit = el("button", "primary", busy ? "Please wait\u2026" : mode === "signup" ? "Create account" : "Sign in");
+    const code = document.createElement("input");
+    code.className = "code-input";
+    code.placeholder = "AB23 CD4E";
+    code.autocomplete = "one-time-code";
+    code.spellcheck = false;
+    code.maxLength = 12;
+    code.autocapitalize = "characters";
+    auth.append(
+      el("p", "hint", "\u062F\u0631 \u0627\u067E \u06AF\u0648\u0634\u06CC: \u062A\u0646\u0638\u06CC\u0645\u0627\u062A \u2190 \u0627\u062A\u0635\u0627\u0644 \u0627\u0641\u0632\u0648\u0646\u0647 \u06A9\u0631\u0648\u0645. \u06A9\u062F \u0631\u0627 \u0627\u06CC\u0646\u062C\u0627 \u0628\u0646\u0648\u06CC\u0633\u06CC\u062F. Sign-up stays in the phone app."),
+      field("\u06A9\u062F \u0627\u062A\u0635\u0627\u0644", code)
+    );
+    const submit = el("button", "primary", busy ? "\u062F\u0631 \u062D\u0627\u0644 \u0627\u062A\u0635\u0627\u0644\u2026" : "\u0627\u062A\u0635\u0627\u0644");
     submit.type = "button";
     submit.disabled = busy;
-    const toggle = el("button", "ghost", mode === "signup" ? "Have an account?" : "Create account");
-    toggle.type = "button";
-    toggle.addEventListener("click", () => {
-      mode = mode === "signup" ? "signin" : "signup";
-      error = "";
-      void render();
-    });
     submit.addEventListener("click", async () => {
       busy = true;
       error = "";
       lookup = null;
-      await saveConfig({ url: url.value.trim(), anonKey: anon.value.trim() });
       try {
-        if (mode === "signup") await signUp(email.value.trim(), password.value);
-        else await signIn(email.value.trim(), password.value);
+        await connectWithCode(code.value);
       } catch (caught) {
-        error = caught instanceof Error ? caught.message : "Auth failed";
+        error = caught instanceof Error ? caught.message : "\u0627\u062A\u0635\u0627\u0644 \u0646\u0627\u0645\u0648\u0641\u0642 \u0628\u0648\u062F.";
       } finally {
         busy = false;
         await render();
       }
     });
-    row.append(submit, toggle);
-    auth.append(row);
+    auth.append(submit);
     app.append(auth);
     return;
   }
   let dashboard = null;
+  let dashboardError = "";
   try {
     dashboard = await loadDashboard();
   } catch (caught) {
-    error = caught instanceof Error ? caught.message : "Could not load your words.";
+    dashboardError = caught instanceof Error ? caught.message : "Could not load your words.";
   }
-  if (error && !app.querySelector(".error")) app.prepend(el("div", "error", error));
+  if (dashboardError) app.append(el("div", "error", dashboardError));
   const account = el("section", "card");
-  account.append(el("p", "hint", dashboard?.email || session.email));
+  account.append(el("p", "hint", dashboard?.email || session.email || "\u0645\u062A\u0635\u0644 \u0628\u0647 \u062D\u0633\u0627\u0628 \u06AF\u0648\u0634\u06CC"));
   const stats = el("div", "stats");
   const total = el("div", "stat");
   total.append(el("b", void 0, String(dashboard?.total ?? "\u2013")), el("span", void 0, "Saved words"));
   const due = el("div", "stat");
   due.append(el("b", void 0, String(dashboard?.due ?? "\u2013")), el("span", void 0, "Due now"));
   stats.append(total, due);
-  const out = el("button", "ghost", "Sign out");
+  const out = el("button", "ghost", "\u0642\u0637\u0639 \u0627\u062A\u0635\u0627\u0644");
   out.type = "button";
   out.addEventListener("click", async () => {
     await signOut();

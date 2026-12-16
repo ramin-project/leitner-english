@@ -15,17 +15,20 @@ A word saved in the extension shows up in the app, and a review in the app updat
 
 ## شروع سریع
 
-1. در [supabase.com](https://supabase.com) یک پروژه رایگان بسازید. در SQL Editor فایل `supabase/migrations/001_initial_schema.sql` را یک بار اجرا کنید.
+1. در [supabase.com](https://supabase.com) یک پروژه رایگان بسازید. در SQL Editor هر دو فایل `supabase/migrations/001_initial_schema.sql` و `supabase/migrations/002_extension_link_codes.sql` را به ترتیب اجرا کنید.
 2. از [aistudio.google.com](https://aistudio.google.com/apikey) یک کلید رایگان Gemini بگیرید. در ترمینال، بعد از `supabase link`:
 
    ```bash
    supabase secrets set GEMINI_API_KEY=your_key
-   supabase functions deploy enrich-word
-   supabase functions deploy generate-daily-paragraph
+   supabase functions deploy enrich-word --use-api
+   supabase functions deploy generate-daily-paragraph --use-api
+   supabase functions deploy create-extension-code --use-api
+   supabase functions deploy redeem-extension-code --use-api --no-verify-jwt
    ```
 
-3. در Chrome بروید به `chrome://extensions`، حالت Developer را روشن کنید و **Load unpacked** را روی پوشه `chrome-extension/dist` بگذارید. در پنجره افزونه، آدرس پروژه و کلید anon را وارد کنید و با ایمیل و رمز ثبت‌نام کنید.
-4. در `mobile-app` فایل `.env` بسازید (نمونه در `.env.example`)، همان آدرس و کلید anon را بگذارید، بعد:
+در داشبورد، مسیر Authentication → URL Configuration را عوض کنید. Site URL را `leitner-english://auth/callback` بگذارید و در Redirect URLs این دو را اضافه کنید: `leitner-english://**` و `exp://**`. اگر این کار را نکنید، ایمیل تأیید به `http://localhost:3000/` می‌رود. خاموش کردن Confirm email این لینک را حذف می‌کند و ثبت‌نام همان لحظه وارد می‌شود.
+
+3. اپ را اجرا کنید. اگر لازم است `.env` بسازید؛ نمونه در `.env.example` همین پروژه است و اگر فایل را نسازید اپ به پروژه پیش‌فرض وصل می‌شود.
 
    ```bash
    cd mobile-app
@@ -33,7 +36,8 @@ A word saved in the extension shows up in the app, and a review in the app updat
    npx expo start
    ```
 
-   با Expo Go روی گوشی باز کنید. برای APK، بخش EAS پایین را ببینید.
+   با Expo Go ثبت‌نام کنید. از تنظیمات، «اتصال افزونه کروم» یک کد یک‌بارمصرف می‌دهد.
+4. در Chrome بروید به `chrome://extensions`، حالت Developer را روشن کنید و **Load unpacked** را روی پوشه `chrome-extension/dist` بگذارید. در پنجره افزونه فقط همان کد را وارد کنید. آدرس سوپابیس و رمز در افزونه نیست. برای APK، بخش EAS پایین را ببینید.
 
 دیکشنری انگلیسی↔فارسی داخل خود اپ است و بدون اینترنت کار می‌کند. مرور لایتنر، متن روزانه و ذخیره واژه به همان حساب سوپابیس وصل می‌شوند.
 
@@ -44,17 +48,30 @@ Create a project at [supabase.com](https://supabase.com). In **Project Settings 
 - Project URL, shaped like `https://YOUR_REF.supabase.co`
 - `anon` public key
 
-For a smoother first test, open **Authentication → Providers → Email** and turn off “Confirm email”. You can turn it back on later; until a user confirms, neither the extension nor the app receives a session.
+Accounts are created only in the phone app. Signup sends `emailRedirectTo` for this app’s link, `leitner-english://auth/callback` in a build and the `exp://…/--/auth/callback` URL while you are in Expo Go. The confirmation message currently opens `http://localhost:3000/` because that is Supabase’s default Site URL and the redirect is not on the allow list. Set both of these under **Authentication → URL Configuration** before testing signup with email confirmation on:
+
+| Field | Value |
+| --- | --- |
+| Site URL | `leitner-english://auth/callback` |
+| Redirect URLs | `leitner-english://auth/callback` |
+| Redirect URLs | `leitner-english://**` |
+| Redirect URLs | `exp://**` |
+
+`leitner-english://` is the app scheme (`app.json`). `exp://**` is only so Expo Go on your LAN can receive the link; the host and port change, so the wildcard is the practical allow-list entry. Open the confirmation email on the same phone that submitted the form. The app reads the `code` (PKCE) or the `access_token` and `refresh_token` in the link and finishes the session. After that you can open **اتصال افزونه کروم**.
+
+If you would rather skip the email, turn off **Authentication → Sign In / Providers → Email → Confirm email**. Signup then returns a session immediately and the redirect is unused. Leaving that switch on without the URLs above is what sends people to `localhost:3000`.
 
 ### Database
 
-Open the SQL editor and run `supabase/migrations/001_initial_schema.sql` once. That creates:
+Open the SQL editor and run the migrations in order: `supabase/migrations/001_initial_schema.sql`, then `supabase/migrations/002_extension_link_codes.sql`. The first creates:
 
 - `words` — one row per saved word, unique per user, with three English examples and three Persian sentences that keep the English word in place
 - `leitner_settings` — box count (3–7), an interval in days for each box, daily review cap, new-word cap, and what a wrong answer does
 - `daily_paragraphs` — one generated paragraph per user per date
 
 Row level security is on for all three tables. A signed-in user can only read and write rows whose `user_id` is `auth.uid()`. A trigger creates default settings when someone signs up. The function `ensure_leitner_settings()` does the same for accounts that already existed.
+
+The second migration adds `extension_link_codes` and `extension_link_attempts`. Codes are stored as SHA-256 hashes. There are no client policies on those tables; only the Edge Functions, using the service role, can read or write them.
 
 If you use the Supabase CLI instead of the SQL editor:
 
@@ -76,11 +93,16 @@ From the repo root, with the [Supabase CLI](https://supabase.com/docs/guides/cli
 supabase secrets set GEMINI_API_KEY=your_key
 # optional:
 # supabase secrets set GEMINI_MODEL=gemini-2.5-flash
-supabase functions deploy enrich-word
-supabase functions deploy generate-daily-paragraph
+# supabase secrets set EXTENSION_CODE_PEPPER=a-long-random-string
+supabase functions deploy enrich-word --use-api
+supabase functions deploy generate-daily-paragraph --use-api
+supabase functions deploy create-extension-code --use-api
+supabase functions deploy redeem-extension-code --use-api --no-verify-jwt
 ```
 
-`SUPABASE_URL` and `SUPABASE_ANON_KEY` are already present in the function runtime. Do not put the Gemini key in the extension or the app. Both clients send the user’s Supabase access token; the function checks it and then calls Gemini.
+`config.toml` already sets `verify_jwt = false` for `redeem-extension-code`. Pass `--no-verify-jwt` as well so a Windows `supabase functions deploy <name> --use-api` does not leave the gateway requiring a user JWT. The anon key the extension sends is not a user session.
+
+`SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are already present in the function runtime. Do not put the Gemini key or the service role key in the extension or the app. `create-extension-code` checks the phone’s access token and returns a short code. `redeem-extension-code` is public: it hashes the code, deletes the matching unexpired row, and mints a normal Supabase session with `generateLink` plus `verifyOtp`. Failed guesses are limited per IP. The service role never leaves the function.
 
 `enrich-word` accepts:
 
@@ -114,32 +136,23 @@ npm run build
 
 Then press Reload on the extension card.
 
-In the popup, paste the Supabase URL and anon key, then sign up or sign in with email and password. The popup shows how many words you have, how many are due, the five newest words, and a box to add a word by typing it.
+The extension does not ask for an email, a password, or a Supabase URL. Those values are baked in at build time (`chrome-extension/src/config.ts`, overridable with `SUPABASE_URL` and `SUPABASE_ANON_KEY`). The anon key is public. When the popup is logged out it shows one code field and **اتصال**. Enter the code from the phone. That redeems a real session, which refreshes on its own, so later word saves still go through row level security as that user. **قطع اتصال** drops the session. The popup then shows how many words you have, how many are due, the five newest words, and a box to add a word by typing it.
 
 On any normal webpage, select one to three English words. A **+ Leitner** button appears next to the selection (the UI is in a shadow root, so the page’s CSS does not restyle it). The right-click item **Add to Leitner English** does the same thing. The card shows a loading state, then the Persian meaning, pronunciation, three English sentences, three Persian sentences that keep the English word, and a badge: **Added to Box 1** or **Already in Leitner**.
 
-The extension needs permission to talk to whatever Supabase host you configure, so the manifest allows HTTPS requests. It only stores the URL, the anon key, and the session in `chrome.storage.local`.
+The manifest allows requests only to this project’s Supabase host. The extension stores the session in `chrome.storage.local`, not the service role key.
 
 ## 3. Mobile app
 
 ```bash
 cd mobile-app
-cp .env.example .env
-```
-
-Edit `.env`:
-
-```bash
-EXPO_PUBLIC_SUPABASE_URL=https://YOUR_REF.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
-```bash
 npm install
 npx expo start
 ```
 
-Install [Expo Go](https://expo.dev/go) on the phone and scan the QR code. Sign in with the same email as the extension.
+The app defaults to this project’s URL and anon key. Copy `.env.example` to `.env` only if you need to point at a different project.
+
+Install [Expo Go](https://expo.dev/go) on the phone and scan the QR code. Create the account here. In **تنظیمات لایتنر**, **اتصال افزونه کروم** shows an 8-character code and a countdown. It expires in about 10 minutes, works once, and regenerating replaces it. Type that code into the extension.
 
 The session is stored with AsyncStorage. Persian text is laid out right to left; English text stays left to right. The interface uses Vazirmatn and Literata.
 
@@ -217,6 +230,9 @@ npm run build --prefix chrome-extension
 
 ```
 supabase/migrations/001_initial_schema.sql
+supabase/migrations/002_extension_link_codes.sql
+supabase/functions/create-extension-code/index.ts
+supabase/functions/redeem-extension-code/index.ts
 supabase/functions/enrich-word/index.ts
 supabase/functions/generate-daily-paragraph/index.ts
 chrome-extension/src/          source
