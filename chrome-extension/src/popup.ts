@@ -1,4 +1,5 @@
 import { connectWithCode, enrichWord, loadDashboard, signOut, type Dashboard, type EnrichResponse } from "./api.ts";
+import { POPUP_PORT, type PendingAdd } from "./pending.ts";
 import { getSession } from "./storage.ts";
 
 const popupRoot = document.querySelector<HTMLElement>("#app");
@@ -8,6 +9,11 @@ const app: HTMLElement = popupRoot;
 let busy = false;
 let error = "";
 let lookup: EnrichResponse | null = null;
+let pending: PendingAdd | null = null;
+let pendingState: "idle" | "loading" | "done" | "error" = "idle";
+let pendingResult: EnrichResponse | null = null;
+let pendingError = "";
+let enrichGeneration = 0;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -22,6 +28,28 @@ function field(label: string, input: HTMLInputElement): HTMLElement {
   return wrap;
 }
 
+function pendingCard(): HTMLElement | null {
+  if (!pending || pendingState === "idle") return null;
+  const card = el("section", "card pending");
+  const word = el("h1", "en-word", pending.word);
+  card.append(word);
+
+  if (pendingState === "loading") {
+    const row = el("div", "loading");
+    row.append(el("div", "spin"), el("p", "hint", "در حال جستجو و ذخیره…"));
+    card.append(row);
+    return card;
+  }
+
+  if (pendingState === "error") {
+    card.append(el("div", "error rtl", pendingError || "ذخیره این واژه انجام نشد."));
+    return card;
+  }
+
+  if (pendingResult) card.append(renderLookup(pendingResult));
+  return card;
+}
+
 async function render(): Promise<void> {
   const session = await getSession();
   app.replaceChildren();
@@ -32,6 +60,9 @@ async function render(): Promise<void> {
   titles.append(el("h1", undefined, "Leitner English"), el("p", "sub", "Save a word. Review it until it sticks."));
   brand.append(titles);
   app.append(brand);
+
+  const activePending = pendingCard();
+  if (activePending) app.append(activePending);
 
   if (error) app.append(el("div", "error", error));
 
@@ -140,17 +171,67 @@ async function render(): Promise<void> {
 
 function renderLookup(result: EnrichResponse): HTMLElement {
   const box = el("div", "result");
-  const badge = result.alreadyExisted ? "Already in Leitner" : "Added to Box 1";
+  const badge = result.alreadyExisted ? "از قبل در لایتنر بود" : "به جعبه ۱ اضافه شد";
   box.append(el("span", "badge", badge));
-  box.append(el("h1", undefined, result.enrichment.word));
+  box.append(el("h1", "en-word", result.enrichment.word));
   if (result.enrichment.phonetic || result.enrichment.part_of_speech) {
     box.append(el("p", "sub", [result.enrichment.part_of_speech, result.enrichment.phonetic].filter(Boolean).join(" · ")));
   }
   box.append(el("p", "fa", result.enrichment.persian_meaning));
-  const examples = el("ul");
-  for (const sentence of result.enrichment.english_examples) examples.append(el("li", undefined, sentence));
-  box.append(examples);
+  const english = el("ul");
+  for (const sentence of result.enrichment.english_examples) english.append(el("li", undefined, sentence));
+  box.append(el("p", "hint", "English examples"), english);
+  const mixed = el("ul", "rtl");
+  for (const sentence of result.enrichment.persian_mixed_examples) mixed.append(el("li", undefined, sentence));
+  box.append(el("p", "hint", "جمله‌های فارسی"), mixed);
   return box;
 }
 
-void render();
+async function beginPending(next: PendingAdd): Promise<void> {
+  pending = next;
+  pendingState = "loading";
+  pendingError = "";
+  pendingResult = null;
+  const generation = ++enrichGeneration;
+  await render();
+  try {
+    const result = await enrichWord({
+      word: next.word,
+      context: next.context,
+      source_url: next.sourceUrl,
+      save: true,
+    });
+    if (generation !== enrichGeneration) return;
+    pendingResult = result;
+    pendingState = "done";
+  } catch (caught) {
+    if (generation !== enrichGeneration) return;
+    pendingState = "error";
+    pendingError = caught instanceof Error ? caught.message : "ذخیره این واژه انجام نشد.";
+  }
+  await render();
+}
+
+chrome.runtime.connect({ name: POPUP_PORT });
+
+chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type !== "PENDING_ADD" || !message.pending) return;
+  void beginPending(message.pending as PendingAdd);
+});
+
+async function boot(): Promise<void> {
+  try {
+    const response = (await chrome.runtime.sendMessage({ type: "TAKE_PENDING_ADD" })) as
+      | { pending?: PendingAdd | null }
+      | undefined;
+    if (response?.pending) {
+      await beginPending(response.pending);
+      return;
+    }
+  } catch {
+    // Popup can still render the dashboard if the worker is waking up.
+  }
+  await render();
+}
+
+void boot();

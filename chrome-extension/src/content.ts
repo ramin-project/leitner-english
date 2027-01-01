@@ -4,9 +4,9 @@ import { enrichWord, type EnrichResponse } from "./api.ts";
 const HOST_ID = "leitner-english-host";
 
 const css = `
-  :host { all: initial; }
+  :host { all: initial; display: block; }
   * { box-sizing: border-box; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
-  .anchor { position: fixed; z-index: 2147483646; }
+  .anchor { position: fixed; z-index: 2147483646; pointer-events: auto; }
   .button, .card { pointer-events: auto; }
   .button {
     border: 0;
@@ -41,13 +41,15 @@ const css = `
     font: 600 11px/1.2 "Segoe UI", sans-serif;
   }
   .badge.warn { background: #fff4e4; color: #8a5a10; }
-  h2 { margin: 8px 0 0; font-size: 22px; letter-spacing: -0.03em; }
+  h2 { margin: 8px 0 0; font-size: 22px; letter-spacing: -0.03em; direction: ltr; unicode-bidi: isolate; }
   .meta, .muted { margin: 4px 0 0; color: #5c6b73; font: 12px/1.4 "Segoe UI", sans-serif; }
   .fa { direction: rtl; text-align: right; font-size: 16px; margin: 8px 0 0; }
   h3 { margin: 12px 0 4px; font: 600 11px/1 "Segoe UI", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #5c6b73; }
   ol { margin: 0; padding-left: 18px; }
+  ol.rtl { padding-left: 0; padding-right: 18px; direction: rtl; text-align: right; }
   li { margin: 4px 0; font-size: 13px; line-height: 1.4; }
-  .error { color: #8d2f2f; font: 13px/1.4 "Segoe UI", sans-serif; }
+  .error { color: #8d2f2f; font: 13px/1.4 "Segoe UI", sans-serif; direction: rtl; text-align: right; }
+  .loading { direction: rtl; text-align: right; }
   .spin { width: 16px; height: 16px; border: 2px solid #e2d9cc; border-top-color: #0e7c66; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 `;
@@ -62,12 +64,14 @@ let shadow: ShadowRoot | null = null;
 let anchor: HTMLElement | null = null;
 let currentWord = "";
 let currentContext = "";
+let adding = false;
 
 function ensureHost(): void {
   if (host?.isConnected && shadow && anchor) return;
   host = document.createElement("div");
   host.id = HOST_ID;
   host.style.all = "initial";
+  host.style.display = "block";
   shadow = host.attachShadow({ mode: "open" });
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(css);
@@ -80,6 +84,7 @@ function ensureHost(): void {
 }
 
 function hide(): void {
+  adding = false;
   if (anchor) {
     anchor.hidden = true;
     anchor.replaceChildren();
@@ -105,9 +110,33 @@ function button(text: string): HTMLButtonElement {
   return node;
 }
 
+function eventHitsHost(event: Event): boolean {
+  if (!host) return false;
+  const target = event.target;
+  if (target === host) return true;
+  if (target instanceof Node && (host.contains(target) || shadow?.contains(target))) return true;
+  const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+  if (path.includes(host) || (shadow != null && path.includes(shadow))) return true;
+  if (event instanceof MouseEvent && anchor && !anchor.hidden) {
+    const rect = anchor.getBoundingClientRect();
+    if (
+      rect.width > 0 &&
+      rect.height > 0 &&
+      event.clientX >= rect.left &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.top &&
+      event.clientY <= rect.bottom
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function showLauncher(rect: DOMRect, word: string, context: string): void {
   ensureHost();
   if (!anchor) return;
+  adding = false;
   currentWord = word;
   currentContext = context;
   anchor.replaceChildren();
@@ -119,7 +148,7 @@ function showLauncher(rect: DOMRect, word: string, context: string): void {
   launch.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    void openCard(word, context);
+    startAdd(word, context);
   });
   anchor.append(launch);
   place({ x: rect.left, y: Math.max(8, rect.top - 36) });
@@ -134,6 +163,7 @@ function sentenceAround(selection: Selection): string {
 }
 
 function handleSelection(): void {
+  if (adding) return;
   const selection = window.getSelection();
   const raw = selection?.toString() ?? "";
   const word = normalizeHeadword(raw);
@@ -146,13 +176,32 @@ function handleSelection(): void {
   showLauncher(rect, word, sentenceAround(selection));
 }
 
+function startAdd(word: string, context: string): void {
+  adding = true;
+  const sourceUrl = location.href;
+  chrome.runtime.sendMessage(
+    { type: "OPEN_ADD_WORD", word, context, sourceUrl },
+    (response: { opened?: boolean } | undefined) => {
+      if (chrome.runtime.lastError || !response?.opened) {
+        void openCard(word, context);
+        return;
+      }
+      hide();
+    },
+  );
+}
+
 async function openCard(word: string, context: string): Promise<void> {
   ensureHost();
   if (!anchor) return;
+  adding = true;
+  currentWord = word;
+  currentContext = context;
   anchor.replaceChildren();
   const card = document.createElement("div");
   card.className = "card";
   const row = document.createElement("div");
+  row.className = "loading";
   row.style.display = "flex";
   row.style.alignItems = "center";
   row.style.gap = "8px";
@@ -160,7 +209,7 @@ async function openCard(word: string, context: string): Promise<void> {
   spin.className = "spin";
   const loading = document.createElement("p");
   loading.className = "muted";
-  loading.textContent = `Looking up “${word}”…`;
+  loading.textContent = "در حال جستجو و ذخیره…";
   row.append(spin, loading);
   card.append(row);
   anchor.append(card);
@@ -183,7 +232,7 @@ async function openCard(word: string, context: string): Promise<void> {
     card.replaceChildren();
     const message = document.createElement("p");
     message.className = "error";
-    message.textContent = caught instanceof Error ? caught.message : "Could not save that word.";
+    message.textContent = caught instanceof Error ? caught.message : "ذخیره این واژه انجام نشد.";
     card.append(message);
   }
 }
@@ -192,7 +241,7 @@ function renderResult(card: HTMLElement, result: EnrichResponse): void {
   card.replaceChildren();
   const badge = document.createElement("span");
   badge.className = result.alreadyExisted ? "badge warn" : "badge";
-  badge.textContent = result.alreadyExisted ? "Already in Leitner" : "Added to Box 1";
+  badge.textContent = result.alreadyExisted ? "از قبل در لایتنر بود" : "به جعبه ۱ اضافه شد";
   const title = document.createElement("h2");
   title.textContent = result.enrichment.word;
   card.append(badge, title);
@@ -208,7 +257,7 @@ function renderResult(card: HTMLElement, result: EnrichResponse): void {
   meaning.textContent = result.enrichment.persian_meaning;
   card.append(meaning);
   card.append(list("English", result.enrichment.english_examples, false));
-  card.append(list("Persian, with the English word", result.enrichment.persian_mixed_examples, true));
+  card.append(list("فارسی، با همان واژه انگلیسی", result.enrichment.persian_mixed_examples, true));
 }
 
 function list(title: string, items: string[], rtl: boolean): HTMLElement {
@@ -216,7 +265,7 @@ function list(title: string, items: string[], rtl: boolean): HTMLElement {
   const heading = document.createElement("h3");
   heading.textContent = title;
   const ol = document.createElement("ol");
-  if (rtl) ol.style.direction = "rtl";
+  if (rtl) ol.className = "rtl";
   for (const item of items) {
     const li = document.createElement("li");
     li.textContent = item;
@@ -226,23 +275,44 @@ function list(title: string, items: string[], rtl: boolean): HTMLElement {
   return wrap;
 }
 
-document.addEventListener("mouseup", () => window.setTimeout(handleSelection, 0), true);
+document.addEventListener(
+  "mouseup",
+  (event) => {
+    if (eventHitsHost(event) || adding) return;
+    window.setTimeout(handleSelection, 0);
+  },
+  true,
+);
 document.addEventListener("keyup", () => window.setTimeout(handleSelection, 0), true);
-document.addEventListener("mousedown", (event) => {
-  if (!host) return;
-  if (event.composedPath().includes(host)) return;
-  hide();
-}, true);
-document.addEventListener("scroll", () => {
-  if (anchor && !anchor.querySelector(".card")) hide();
-}, true);
+document.addEventListener(
+  "mousedown",
+  (event) => {
+    if (!host) return;
+    if (eventHitsHost(event)) return;
+    hide();
+  },
+  true,
+);
+document.addEventListener(
+  "scroll",
+  () => {
+    if (adding) return;
+    if (anchor && !anchor.querySelector(".card")) hide();
+  },
+  true,
+);
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "SHOW_IN_PAGE") {
+    const word = normalizeHeadword(String(message.word ?? ""));
+    if (!word) return;
+    void openCard(word, String(message.context ?? ""));
+    sendResponse({ ok: true });
+    return;
+  }
   if (message?.type !== "ADD_SELECTION") return;
   const word = normalizeHeadword(String(message.text ?? ""));
   if (!word) return;
-  const rect = new DOMRect(window.innerWidth / 2 - 160, 72, 0, 0);
-  showLauncher(rect, word, "");
-  void openCard(word, currentContext);
+  startAdd(word, currentContext);
   sendResponse({ ok: true });
 });
