@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Leitner English",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Save English words from any page into your Leitner box.",
   "permissions": ["storage", "contextMenus", "activeTab"],
   "host_permissions": ["https://atqkftzetzekhvmneybg.supabase.co/*"],

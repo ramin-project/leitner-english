@@ -146,6 +146,9 @@ async function enrichWord(input) {
   return payload;
 }
 
+// src/pending.ts
+var POPUP_PORT = "leitner-popup";
+
 // src/popup.ts
 var popupRoot = document.querySelector("#app");
 if (!popupRoot) throw new Error("Missing popup root");
@@ -153,6 +156,11 @@ var app = popupRoot;
 var busy = false;
 var error = "";
 var lookup = null;
+var pending = null;
+var pendingState = "idle";
+var pendingResult = null;
+var pendingError = "";
+var enrichGeneration = 0;
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -164,6 +172,24 @@ function field(label, input) {
   wrap.append(label, input);
   return wrap;
 }
+function pendingCard() {
+  if (!pending || pendingState === "idle") return null;
+  const card = el("section", "card pending");
+  const word = el("h1", "en-word", pending.word);
+  card.append(word);
+  if (pendingState === "loading") {
+    const row = el("div", "loading");
+    row.append(el("div", "spin"), el("p", "hint", "\u062F\u0631 \u062D\u0627\u0644 \u062C\u0633\u062A\u062C\u0648 \u0648 \u0630\u062E\u06CC\u0631\u0647\u2026"));
+    card.append(row);
+    return card;
+  }
+  if (pendingState === "error") {
+    card.append(el("div", "error rtl", pendingError || "\u0630\u062E\u06CC\u0631\u0647 \u0627\u06CC\u0646 \u0648\u0627\u0698\u0647 \u0627\u0646\u062C\u0627\u0645 \u0646\u0634\u062F."));
+    return card;
+  }
+  if (pendingResult) card.append(renderLookup(pendingResult));
+  return card;
+}
 async function render() {
   const session = await getSession();
   app.replaceChildren();
@@ -173,6 +199,8 @@ async function render() {
   titles.append(el("h1", void 0, "Leitner English"), el("p", "sub", "Save a word. Review it until it sticks."));
   brand.append(titles);
   app.append(brand);
+  const activePending = pendingCard();
+  if (activePending) app.append(activePending);
   if (error) app.append(el("div", "error", error));
   if (!session) {
     const auth = el("section", "card");
@@ -274,16 +302,59 @@ async function render() {
 }
 function renderLookup(result) {
   const box = el("div", "result");
-  const badge = result.alreadyExisted ? "Already in Leitner" : "Added to Box 1";
+  const badge = result.alreadyExisted ? "\u0627\u0632 \u0642\u0628\u0644 \u062F\u0631 \u0644\u0627\u06CC\u062A\u0646\u0631 \u0628\u0648\u062F" : "\u0628\u0647 \u062C\u0639\u0628\u0647 \u06F1 \u0627\u0636\u0627\u0641\u0647 \u0634\u062F";
   box.append(el("span", "badge", badge));
-  box.append(el("h1", void 0, result.enrichment.word));
+  box.append(el("h1", "en-word", result.enrichment.word));
   if (result.enrichment.phonetic || result.enrichment.part_of_speech) {
     box.append(el("p", "sub", [result.enrichment.part_of_speech, result.enrichment.phonetic].filter(Boolean).join(" \xB7 ")));
   }
   box.append(el("p", "fa", result.enrichment.persian_meaning));
-  const examples = el("ul");
-  for (const sentence of result.enrichment.english_examples) examples.append(el("li", void 0, sentence));
-  box.append(examples);
+  const english = el("ul");
+  for (const sentence of result.enrichment.english_examples) english.append(el("li", void 0, sentence));
+  box.append(el("p", "hint", "English examples"), english);
+  const mixed = el("ul", "rtl");
+  for (const sentence of result.enrichment.persian_mixed_examples) mixed.append(el("li", void 0, sentence));
+  box.append(el("p", "hint", "\u062C\u0645\u0644\u0647\u200C\u0647\u0627\u06CC \u0641\u0627\u0631\u0633\u06CC"), mixed);
   return box;
 }
-void render();
+async function beginPending(next) {
+  pending = next;
+  pendingState = "loading";
+  pendingError = "";
+  pendingResult = null;
+  const generation = ++enrichGeneration;
+  await render();
+  try {
+    const result = await enrichWord({
+      word: next.word,
+      context: next.context,
+      source_url: next.sourceUrl,
+      save: true
+    });
+    if (generation !== enrichGeneration) return;
+    pendingResult = result;
+    pendingState = "done";
+  } catch (caught) {
+    if (generation !== enrichGeneration) return;
+    pendingState = "error";
+    pendingError = caught instanceof Error ? caught.message : "\u0630\u062E\u06CC\u0631\u0647 \u0627\u06CC\u0646 \u0648\u0627\u0698\u0647 \u0627\u0646\u062C\u0627\u0645 \u0646\u0634\u062F.";
+  }
+  await render();
+}
+chrome.runtime.connect({ name: POPUP_PORT });
+chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type !== "PENDING_ADD" || !message.pending) return;
+  void beginPending(message.pending);
+});
+async function boot() {
+  try {
+    const response = await chrome.runtime.sendMessage({ type: "TAKE_PENDING_ADD" });
+    if (response?.pending) {
+      await beginPending(response.pending);
+      return;
+    }
+  } catch {
+  }
+  await render();
+}
+void boot();
